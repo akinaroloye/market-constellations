@@ -1,0 +1,179 @@
+# Architecture — Market Constellations
+
+## Component Hierarchy
+
+```
+App
+└── GalaxyScene                         (state root: selectedTicker, galaxy)
+    │
+    ├── [Canvas]                         (WebGL context, R3F renderer)
+    │   │
+    │   ├── BackgroundStars              (drei Stars — 5,000 point-sprite field)
+    │   ├── GalacticCore                 (white/gold sphere at origin, visual anchor)
+    │   │
+    │   ├── StarField                    (receives galaxy[], selectedTicker, onSelect)
+    │   │   └── Star × 50               (mesh + useFrame: pulse + emissive lerp + onClick)
+    │   │
+    │   ├── InteractionListener          (null — pointer events → pause auto-rotate)
+    │   ├── OrbitControls                (drei — drag / zoom / auto-rotate)
+    │   ├── CameraRig                    (null — lerps camera toward selected star)
+    │   │
+    │   └── EffectComposer
+    │       └── Bloom
+    │
+    └── StockInfo                        (DOM overlay, absolute-positioned)
+```
+
+---
+
+## Data Flow
+
+```
+  Static data
+  ──────────
+  STOCKS: StockDefinition[]        (50 tickers, sector, marketCapTier)
+      │
+      ▼
+  buildGalaxy(stocks)
+  ├── forEach stock at index i:
+  │   ├── getSectorCenter(sector)
+  │   │       └── spiralPoint(theta, arm)   r = 10 · e^(0.18θ)
+  │   ├── computeStarPosition(i, sector)
+  │   │       ├── mulberry32(i · 2654435761)   → position RNG stream
+  │   │       └── Box-Muller transform         → Gaussian scatter (σ=7 xz, σ=2.5 y)
+  │   └── computePhaseOffset(i)
+  │           └── mulberry32(i · 1664525 + 1013904223)  → phase RNG stream (independent)
+  │
+  ▼
+  StockStar[]   (position, color, radius, phaseOffset — all deterministic)
+      │
+      ├──▶  StarField → Star × 50      (Three.js meshes, emissive spheres)
+      │
+      ├──▶  selectedStar
+      │         ├──▶  CameraRig        (lerp camera toward .position)
+      │         └──▶  StockInfo        (DOM overlay — ticker, name, sector, cap tier)
+      │
+      └──(selection state in GalaxyScene)
+               ├── set by Star onClick
+               └── cleared by Escape key / Canvas onPointerMissed
+```
+
+---
+
+## Galaxy Generation Pipeline
+
+### 1. Spiral arm geometry
+
+Two logarithmic spiral arms, 180° apart:
+
+```
+r = SPIRAL_A · e^(SPIRAL_B · θ)    where SPIRAL_A = 10, SPIRAL_B = 0.18
+
+Arm 0 base angle: 0
+Arm 1 base angle: π  (mirror of arm 0)
+```
+
+Sector arm assignments:
+
+| Sector | Arm | θ | Galactic radius |
+|---|---|---|---|
+| Technology | 0 | 0.7π | ~14.5 |
+| Finance | 1 | 0.7π | ~14.5 (opposite Technology) |
+| Healthcare | 0 | 1.8π | ~27.3 |
+| Energy | 1 | 1.8π | ~27.3 (opposite Healthcare) |
+| Consumer | 0 | 2.8π | ~54.3 |
+
+Paired sectors (Technology/Finance, Healthcare/Energy) are placed on opposite arms at the same radial distance — the visual symmetry reflects their counter-cyclical market relationship.
+
+### 2. Positional scatter
+
+Each stock within its sector cluster uses a **Box-Muller transform** to generate Gaussian offsets from the sector center:
+
+```typescript
+function gaussianPair(rng: RNG): [number, number] {
+  const u1 = Math.max(rng(), Number.EPSILON)
+  const u2 = rng()
+  const mag = Math.sqrt(-2 * Math.log(u1))
+  return [mag * Math.cos(2π · u2), mag · Math.sin(2π · u2)]
+}
+
+position.x = center.x + dx · SCATTER_XZ   (σ = 7)
+position.y =            dy · SCATTER_Y    (σ = 2.5)
+position.z = center.z + dz · SCATTER_XZ   (σ = 7)
+```
+
+### 3. Deterministic seeding
+
+Each stock gets two independent PRNG seeds derived from its array index:
+
+```typescript
+// Position scatter — uses a large prime multiplier
+positionSeed(i) = (i · 2654435761) >>> 0   // Knuth multiplicative hash
+
+// Animation phase — uses different LCG constants
+phaseSeed(i) = (i · 1664525 + 1013904223) >>> 0
+```
+
+Both seeds feed a **Mulberry32** generator. Using separate seed streams ensures position scatter and animation phase are statistically independent — a star's location in the galaxy has no correlation with when it pulses.
+
+### 4. Visual properties
+
+| Property | Source |
+|---|---|
+| `color` | `SECTOR_COLORS[sector]` — constant per sector |
+| `radius` | `MARKET_CAP_RADII[marketCapTier]` — 0.6 / 0.4 / 0.25 |
+| `phaseOffset` | `computePhaseOffset(i)` — uniform in [0, 2π) |
+| `position` | `computeStarPosition(i, sector)` |
+
+---
+
+## Real-time Animation
+
+Each `Star` runs a `useFrame` callback every render tick. Two effects are applied imperatively (bypassing React reconciliation):
+
+**Scale pulse:**
+```typescript
+scale = 1 + 0.015 · sin(elapsed · 0.3 + phaseOffset)
+// Amplitude: 1.5%  |  Period: ~21s  |  Phase: deterministic per star
+```
+
+**Emissive intensity lerp:**
+```typescript
+target = isSelected ? 1.8 : hasSelection ? 0.55 : 0.9
+material.emissiveIntensity = lerp(current, target, 0.06)
+```
+
+---
+
+## Camera Behaviour
+
+`CameraRig` (null-rendered R3F component) runs in `useFrame`. When a star is selected:
+
+1. `controls.target` lerps toward the star's world position (factor 0.05)
+2. Camera position lerps toward `starPos + normalize(cam - starPos) · 30` — approaching from the current orbital angle, stopping 30 units from the star
+
+When nothing is selected, the camera stays put. Deselecting does not snap back to the default view; the user keeps their orbital position and can freely navigate from there.
+
+---
+
+## Post-processing
+
+`EffectComposer` → `Bloom`:
+
+| Parameter | Value | Rationale |
+|---|---|---|
+| `luminanceThreshold` | 0.2 | Above ambient/directional contribution; only emissive surfaces bloom |
+| `luminanceSmoothing` | 0.9 | Gradual falloff, no harsh cutoff artefacts |
+| `intensity` | 0.8 | Conservative; stars are legible with bloom disabled |
+| `height` | 300 | Bloom render target height; balances quality vs GPU cost |
+
+---
+
+## Key Boundaries
+
+| Boundary | Decision |
+|---|---|
+| Three.js components | Not unit-tested — WebGL unavailable in jsdom |
+| Business logic (`positioning.ts`, `prng.ts`) | Fully tested — pure TypeScript, no Three.js |
+| UI components (`StockInfo`) | Tested with React Testing Library |
+| Stock data (`stocks.ts`) | Tested for integrity (count, uniqueness, field completeness) |

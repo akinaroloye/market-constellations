@@ -1,0 +1,29 @@
+# Dependencies
+frontend/node_modules/
+backend/node_modules/
+
+# Build outputs
+frontend/dist/
+backend/__pycache__/
+backend/*.pyc
+
+# Test coverage
+frontend/coverage/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code tooling
+.claude/
+
+# IDE
+.idea/
+*.swp
+*.swo
