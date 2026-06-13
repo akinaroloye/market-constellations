@@ -1,0 +1,7 @@
+[
+  {"date": "2026-01-05T00:00:00.000Z", "close": 244.62, "high": 245.30, "low": 241.80, "open": 242.15, "volume": 48123400, "adjClose": 244.62, "adjHigh": 245.30, "adjLow": 241.80, "adjOpen": 242.15, "adjVolume": 48123400, "divCash": 0.0, "splitFactor": 1.0},
+  {"date": "2026-01-06T00:00:00.000Z", "close": 245.87, "high": 246.10, "low": 243.55, "open": 244.90, "volume": 39876200, "adjClose": 245.87, "adjHigh": 246.10, "adjLow": 243.55, "adjOpen": 244.90, "adjVolume": 39876200, "divCash": 0.0, "splitFactor": 1.0},
+  {"date": "2026-01-07T00:00:00.000Z", "close": 247.31, "high": 247.95, "low": 245.10, "open": 245.50, "volume": 42654100, "adjClose": 247.31, "adjHigh": 247.95, "adjLow": 245.10, "adjOpen": 245.50, "adjVolume": 42654100, "divCash": 0.0, "splitFactor": 1.0},
+  {"date": "2026-01-08T00:00:00.000Z", "close": 244.95, "high": 247.60, "low": 244.20, "open": 247.00, "volume": 45231900, "adjClose": 244.95, "adjHigh": 247.60, "adjLow": 244.20, "adjOpen": 247.00, "adjVolume": 45231900, "divCash": 0.0, "splitFactor": 1.0},
+  {"date": "2026-01-09T00:00:00.000Z", "close": 248.12, "high": 248.40, "low": 245.00, "open": 245.20, "volume": 51098700, "adjClose": 248.12, "adjHigh": 248.40, "adjLow": 245.00, "adjOpen": 245.20, "adjVolume": 51098700, "divCash": 0.0, "splitFactor": 1.0}
+]

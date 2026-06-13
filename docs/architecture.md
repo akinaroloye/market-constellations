@@ -1,5 +1,41 @@
 # Architecture — Market Constellations
 
+Two halves: a **Python data pipeline** (Phase 2A) that turns real market prices into deterministic galaxy snapshots, and a **React/Three.js frontend** (Phase 1) that renders them. They meet at a single JSON artifact — the backend never serves requests; the frontend never computes statistics.
+
+---
+
+# Part I — Data Pipeline (backend, Phase 2A)
+
+```
+  Tiingo API  ──▶  Parquet cache  ──▶  aligned price panel (dates × tickers)
+                                           │  intersection of trading days,
+                                           │  >5% missing ⇒ excluded & reported
+                                           ▼
+                                      log returns  r_t = ln(P_t / P_{t-1})
+                                           │
+                                           ▼
+                              Ledoit-Wolf shrunk correlation
+                              Σ̂ = (1−α)·S + α·F   (α published)
+                                           │
+                                           ▼
+                              Mantegna distance  d = √(2(1−ρ))
+                                           │
+                                           ▼
+                          SMACOF 3D embedding (full distance matrix)
+                          + canonical orientation (PCA axes, fixed signs,
+                            RMS radius 40)   stress-1 published
+                                           │
+                                           ▼
+                        snapshot-{date}-{hash}.json   (content-hashed,
+                        byte-identical for identical inputs + config)
+```
+
+Every stage returns a diagnostic report (ingestion exclusions by name, returns statistics, shrinkage α, embedding stress); the CLI prints them all. Statistical decisions and their defenses are documented in [backend/README.md](../backend/README.md). One honest number worth knowing: real market structure is intrinsically high-dimensional, so the 3D embedding of ~100+ real assets carries Kruskal stress-1 around 0.26 — substantial distance distortion. The embedding preserves cluster topology (which stocks belong together) rather than exact pairwise distances, and the artifact publishes its own stress so nobody has to take the layout on faith.
+
+---
+
+# Part II — Frontend (Phase 1)
+
 ## Component Hierarchy
 
 ```

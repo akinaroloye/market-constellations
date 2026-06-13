@@ -1,0 +1,125 @@
+ticker,name,sector,cap_tier
+AAPL,Apple,technology,large
+MSFT,Microsoft,technology,large
+NVDA,Nvidia,technology,large
+GOOGL,Alphabet,technology,large
+META,Meta Platforms,technology,large
+AMZN,Amazon,technology,large
+TSLA,Tesla,technology,large
+AMD,Advanced Micro Devices,technology,mid
+CRM,Salesforce,technology,mid
+INTC,Intel,technology,mid
+ORCL,Oracle,technology,large
+AVGO,Broadcom,technology,large
+ADBE,Adobe,technology,mid
+CSCO,Cisco Systems,technology,mid
+QCOM,Qualcomm,technology,mid
+TXN,Texas Instruments,technology,mid
+IBM,IBM,technology,mid
+JPM,JPMorgan Chase,finance,large
+BAC,Bank of America,finance,large
+GS,Goldman Sachs,finance,large
+MS,Morgan Stanley,finance,large
+V,Visa,finance,large
+MA,Mastercard,finance,large
+BLK,BlackRock,finance,mid
+C,Citigroup,finance,mid
+WFC,Wells Fargo,finance,mid
+AXP,American Express,finance,mid
+SCHW,Charles Schwab,finance,mid
+USB,US Bancorp,finance,mid
+PNC,PNC Financial Services,finance,mid
+COF,Capital One,finance,mid
+MET,MetLife,finance,mid
+AIG,American International Group,finance,small
+JNJ,Johnson & Johnson,healthcare,large
+UNH,UnitedHealth Group,healthcare,large
+LLY,Eli Lilly,healthcare,large
+ABBV,AbbVie,healthcare,large
+PFE,Pfizer,healthcare,large
+MRK,Merck,healthcare,mid
+ABT,Abbott Laboratories,healthcare,mid
+TMO,Thermo Fisher Scientific,healthcare,mid
+DHR,Danaher,healthcare,mid
+CVS,CVS Health,healthcare,mid
+AMGN,Amgen,healthcare,mid
+BMY,Bristol-Myers Squibb,healthcare,mid
+GILD,Gilead Sciences,healthcare,mid
+MDT,Medtronic,healthcare,mid
+ISRG,Intuitive Surgical,healthcare,mid
+CI,Cigna,healthcare,mid
+XOM,ExxonMobil,energy,large
+CVX,Chevron,energy,large
+COP,ConocoPhillips,energy,large
+SLB,SLB,energy,mid
+EOG,EOG Resources,energy,mid
+OXY,Occidental Petroleum,energy,mid
+PSX,Phillips 66,energy,mid
+VLO,Valero Energy,energy,mid
+HAL,Halliburton,energy,small
+MPC,Marathon Petroleum,energy,mid
+KMI,Kinder Morgan,energy,mid
+WMB,Williams Companies,energy,mid
+DVN,Devon Energy,energy,small
+BKR,Baker Hughes,energy,small
+OKE,ONEOK,energy,mid
+WMT,Walmart,consumer,large
+HD,Home Depot,consumer,large
+MCD,McDonald's,consumer,large
+NKE,Nike,consumer,large
+COST,Costco,consumer,large
+SBUX,Starbucks,consumer,mid
+TGT,Target,consumer,mid
+DIS,Walt Disney,consumer,mid
+KO,Coca-Cola,consumer,mid
+LOW,Lowe's,consumer,mid
+PG,Procter & Gamble,consumer,large
+PEP,PepsiCo,consumer,large
+CL,Colgate-Palmolive,consumer,mid
+GIS,General Mills,consumer,small
+TJX,TJX Companies,consumer,mid
+YUM,Yum! Brands,consumer,small
+DG,Dollar General,consumer,small
+ROST,Ross Stores,consumer,small
+CAT,Caterpillar,industrials,large
+DE,Deere & Company,industrials,large
+HON,Honeywell,industrials,large
+UNP,Union Pacific,industrials,large
+UPS,United Parcel Service,industrials,mid
+BA,Boeing,industrials,mid
+GE,GE Aerospace,industrials,large
+LMT,Lockheed Martin,industrials,mid
+RTX,RTX,industrials,large
+MMM,3M,industrials,mid
+LIN,Linde,materials,large
+APD,Air Products,materials,mid
+SHW,Sherwin-Williams,materials,mid
+FCX,Freeport-McMoRan,materials,mid
+NEM,Newmont,materials,mid
+NUE,Nucor,materials,small
+DOW,Dow,materials,small
+ECL,Ecolab,materials,mid
+NEE,NextEra Energy,utilities,large
+DUK,Duke Energy,utilities,mid
+SO,Southern Company,utilities,mid
+D,Dominion Energy,utilities,small
+AEP,American Electric Power,utilities,small
+EXC,Exelon,utilities,small
+SRE,Sempra,utilities,small
+XEL,Xcel Energy,utilities,small
+T,AT&T,communications,large
+VZ,Verizon,communications,large
+CMCSA,Comcast,communications,mid
+NFLX,Netflix,communications,large
+TMUS,T-Mobile US,communications,large
+CHTR,Charter Communications,communications,small
+EA,Electronic Arts,communications,small
+TTWO,Take-Two Interactive,communications,small
+PLD,Prologis,real_estate,mid
+AMT,American Tower,real_estate,mid
+EQIX,Equinix,real_estate,mid
+CCI,Crown Castle,real_estate,small
+SPG,Simon Property Group,real_estate,small
+O,Realty Income,real_estate,small
+PSA,Public Storage,real_estate,small
+WELL,Welltower,real_estate,mid
