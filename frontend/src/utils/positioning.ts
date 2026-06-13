@@ -25,15 +25,22 @@ interface ArmPosition {
   theta: number
 }
 
-// Each sector is fixed at one position along one spiral arm.
-// Arm 0 and arm 1 are mirror images, making paired sectors (tech/finance,
-// healthcare/energy) sit on opposite sides of the galactic core.
+// Each sector is fixed at one position along one spiral arm. Arm 0 and
+// arm 1 are mirror images, so paired sectors sit on opposite sides of
+// the core. Ten sectors are distributed across five radial bands, two
+// sectors per band (one on each arm). This is a purely artistic layout —
+// the "Designed" galaxy — deliberately contrasted with the measured one.
 const SECTOR_ARM_POSITIONS: Record<Sector, ArmPosition> = {
-  technology: { arm: 0, theta: 0.7 * Math.PI },
-  finance:    { arm: 1, theta: 0.7 * Math.PI },  // mirrors technology
-  healthcare: { arm: 0, theta: 1.8 * Math.PI },
-  energy:     { arm: 1, theta: 1.8 * Math.PI },  // mirrors healthcare
-  consumer:   { arm: 0, theta: 2.8 * Math.PI },  // tip of arm 0
+  technology:     { arm: 0, theta: 0.7 * Math.PI },
+  finance:        { arm: 1, theta: 0.7 * Math.PI },  // mirrors technology
+  healthcare:     { arm: 0, theta: 1.3 * Math.PI },
+  energy:         { arm: 1, theta: 1.3 * Math.PI },  // mirrors healthcare
+  consumer:       { arm: 0, theta: 1.9 * Math.PI },
+  industrials:    { arm: 1, theta: 1.9 * Math.PI },  // mirrors consumer
+  materials:      { arm: 0, theta: 2.5 * Math.PI },
+  utilities:      { arm: 1, theta: 2.5 * Math.PI },  // mirrors materials
+  communications: { arm: 0, theta: 3.1 * Math.PI },  // tip of arm 0
+  real_estate:    { arm: 1, theta: 3.1 * Math.PI },  // tip of arm 1
 }
 
 function spiralPoint(theta: number, arm: ArmIndex): { x: number; z: number } {

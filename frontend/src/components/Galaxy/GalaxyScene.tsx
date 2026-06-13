@@ -7,25 +7,23 @@ import GalacticCore from './GalacticCore'
 import StarField from './StarField'
 import BackgroundStars from './BackgroundStars'
 import CameraRig from './CameraRig'
+import MorphDriver from './MorphDriver'
+import ConstellationEdges from './ConstellationEdges'
 import StockInfo from '../UI/StockInfo'
-import { buildGalaxy } from '../../utils/positioning'
-import { STOCKS } from '../../data/stocks'
-import type { StockStar } from '../../types/market'
+import MetadataPanel from '../UI/MetadataPanel'
+import ModeToggle from '../UI/ModeToggle'
+import type { GalaxyMode } from '../UI/ModeToggle'
+import { loadCanonicalSnapshot } from '../../utils/loadSnapshot'
+import { buildGalaxyStars, buildGalaxyEdges } from '../../utils/galaxy'
+import type { GalaxyStar } from '../../types/market'
 
-// Camera elevated 28 units above the galactic plane so the spiral arm
-// structure is immediately legible. fov=65 keeps all five sector clusters
-// inside the frustum without extreme wide-angle distortion.
+// Camera elevated above the galactic plane so structure is legible.
 const CAMERA_POSITION: [number, number, number] = [0, 28, 105]
 const CAMERA_FOV = 65
 
-// How long after the user stops interacting before auto-rotation resumes.
 const RESUME_DELAY_MS = 2000
 
 // ─── InteractionListener ─────────────────────────────────────────────────────
-// Null-rendered component that lives inside the Canvas so it can access
-// the WebGL DOM element via useThree. Attaches pointer events to pause /
-// schedule resumption of auto-rotation without coupling App to GalaxyScene.
-
 interface ListenerProps {
   onStart: () => void
   onEnd: () => void
@@ -52,25 +50,32 @@ function InteractionListener({ onStart, onEnd }: ListenerProps) {
 // ─── GalaxyScene ─────────────────────────────────────────────────────────────
 
 export default function GalaxyScene() {
-  const [autoRotate, setAutoRotate]       = useState(true)
+  const [autoRotate, setAutoRotate]         = useState(true)
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null)
+  const [mode, setMode]                     = useState<GalaxyMode>('designed')
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const controlsRef    = useRef<OrbitControlsImpl | null>(null)
+  // Shared morph scalar read by stars, edges, and the camera each frame.
+  const morphRef       = useRef(0)
 
-  const galaxy = useMemo(() => buildGalaxy(STOCKS), [])
+  // Artifact is the source of truth: load once, derive stars + edges.
+  const snapshot = useMemo(() => loadCanonicalSnapshot(), [])
+  const galaxy   = useMemo(() => buildGalaxyStars(snapshot), [snapshot])
+  const edges    = useMemo(() => buildGalaxyEdges(snapshot, galaxy), [snapshot, galaxy])
 
-  const selectedStar = useMemo<StockStar | null>(
+  const selectedStar = useMemo<GalaxyStar | null>(
     () => galaxy.find(s => s.ticker === selectedTicker) ?? null,
     [galaxy, selectedTicker],
   )
 
-  const handleSelect = useCallback((ticker: string) => {
-    setSelectedTicker(ticker)
-  }, [])
+  const morphTarget = mode === 'measured' ? 1 : 0
 
-  const handleDeselect = useCallback(() => {
-    setSelectedTicker(null)
-  }, [])
+  const handleSelect = useCallback((ticker: string) => setSelectedTicker(ticker), [])
+  const handleDeselect = useCallback(() => setSelectedTicker(null), [])
+  const handleToggleMode = useCallback(
+    () => setMode(m => (m === 'designed' ? 'measured' : 'designed')),
+    [],
+  )
 
   const handleInteractionStart = useCallback(() => {
     if (resumeTimerRef.current !== null) {
@@ -81,13 +86,10 @@ export default function GalaxyScene() {
   }, [])
 
   const handleInteractionEnd = useCallback(() => {
-    resumeTimerRef.current = setTimeout(
-      () => setAutoRotate(true),
-      RESUME_DELAY_MS,
-    )
+    resumeTimerRef.current = setTimeout(() => setAutoRotate(true), RESUME_DELAY_MS)
   }, [])
 
-  // Escape key clears selection.
+  // Escape clears selection.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedTicker(null)
@@ -114,7 +116,16 @@ export default function GalaxyScene() {
           galaxy={galaxy}
           selectedTicker={selectedTicker}
           onSelect={handleSelect}
+          morphRef={morphRef}
         />
+        <ConstellationEdges
+          stars={galaxy}
+          edges={edges}
+          morphRef={morphRef}
+          selectedTicker={selectedTicker}
+        />
+
+        <MorphDriver morphRef={morphRef} target={morphTarget} />
 
         <InteractionListener
           onStart={handleInteractionStart}
@@ -133,7 +144,8 @@ export default function GalaxyScene() {
 
         <CameraRig
           controlsRef={controlsRef}
-          selectedPosition={selectedStar?.position ?? null}
+          selectedStar={selectedStar}
+          morphRef={morphRef}
         />
 
         <EffectComposer>
@@ -146,6 +158,8 @@ export default function GalaxyScene() {
         </EffectComposer>
       </Canvas>
 
+      <ModeToggle mode={mode} onToggle={handleToggleMode} />
+      <MetadataPanel snapshot={snapshot} active={mode === 'measured'} />
       <StockInfo stock={selectedStar} />
     </div>
   )

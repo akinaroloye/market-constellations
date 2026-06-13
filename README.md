@@ -38,13 +38,14 @@ Open [http://localhost:5173](http://localhost:5173)
 
 | Input | Effect |
 |---|---|
-| Click star | Select — camera glides in, info overlay appears |
+| DESIGNED / MEASURED toggle | Morph between the artistic layout and the correlation-derived one |
+| Click star | Select — camera glides in, info overlay appears, local constellation lights up |
 | Drag | Orbit camera |
 | Scroll / pinch | Zoom in / out |
 | `Escape` | Deselect and stay at current position |
 | Click empty space | Deselect |
 
-Auto-rotation pauses on any interaction and resumes 2 seconds after the last input.
+Auto-rotation pauses on any interaction and resumes 2 seconds after the last input. Selection and camera state are preserved across a Designed↔Measured toggle.
 
 ---
 
@@ -156,7 +157,7 @@ See [docs/architecture.md](docs/architecture.md) for the full component hierarch
 |---|---|---|
 | 1 — Static Galaxy | **Complete** | 50 stocks, spiral arms, selection, camera |
 | 2A — Correlation Pipeline | **Complete** | Python backend: real prices → Ledoit-Wolf correlation → Mantegna distance → SMACOF 3D embedding → versioned snapshot artifacts ([backend/README.md](backend/README.md)) |
-| 2B — Constellations | Planned | Frontend renders real positions; MST constellation edges; centrality → brightness |
+| 2B — Constellations | **Complete** | Designed↔Measured morph toggle over the same 124-stock universe; MST constellation edges (computed in the backend from true distances); artifact-driven metadata panel |
 | 2C — Time | Planned | Rolling windows, replay scrubber, Procrustes-aligned layouts |
 | 2D — Crisis Replays | Planned | 2008 and 2020 correlation-collapse replays |
 | 3 — Advanced Interactions | Future | Portfolio constellations, filters, sector overlays |

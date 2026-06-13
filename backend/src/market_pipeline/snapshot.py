@@ -24,6 +24,7 @@ from market_pipeline.config import SCHEMA_VERSION, PipelineConfig
 from market_pipeline.correlation import CorrelationSummary
 from market_pipeline.embedding import EmbeddingDiagnostics
 from market_pipeline.ingestion import IngestionReport
+from market_pipeline.mst import MSTEdge
 from market_pipeline.universe import Stock
 
 
@@ -79,6 +80,7 @@ def build_snapshot(
     ingestion_report: IngestionReport,
     correlation_summary: CorrelationSummary,
     embedding_diagnostics: EmbeddingDiagnostics,
+    edges: list[MSTEdge],
 ) -> dict:
     """Assemble the artifact dict (hashed content + content_hash field)."""
     by_ticker = {s.ticker: s for s in stocks}
@@ -102,6 +104,9 @@ def build_snapshot(
             }
         )
 
+    # Edges arrive canonically sorted from extract_mst; preserve that order.
+    edge_records = [{"a": e.a, "b": e.b, "weight": float(e.weight)} for e in edges]
+
     content = {
         "schema_version": SCHEMA_VERSION,
         "pipeline_version": __version__,
@@ -122,8 +127,10 @@ def build_snapshot(
             "median_pairwise_correlation": correlation_summary.median_pairwise,
             "shrinkage_alpha": correlation_summary.shrinkage_alpha,
             "embedding_stress_1": embedding_diagnostics.stress_1,
+            "n_edges": len(edge_records),
         },
         "stars": stars,
+        "edges": edge_records,
     }
     content = _round_floats(content, decimals)
 

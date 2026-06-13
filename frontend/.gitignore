@@ -4,3 +4,7 @@ coverage
 tsconfig.tsbuildinfo
 .env
 .env.local
+
+# Generated from the backend canonical artifact by scripts/sync-artifact.mjs.
+# The backend artifact is the single source of truth; this copy is a build product.
+src/data/snapshot.generated.json

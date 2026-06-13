@@ -1,7 +1,8 @@
-import type { StockStar } from '../../types/market'
+import type { StockDefinition } from '../../types/market'
 
 interface Props {
-  stock: StockStar | null
+  // Only identity fields are displayed, so any star shape works.
+  stock: StockDefinition | null
 }
 
 const TIER_LABELS: Record<string, string> = {

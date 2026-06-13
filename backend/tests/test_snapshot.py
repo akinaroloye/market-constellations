@@ -17,6 +17,7 @@ from market_pipeline.datasources.cache import CachingDataSource
 from market_pipeline.distance import mantegna_distance
 from market_pipeline.embedding import embed_distances
 from market_pipeline.ingestion import build_price_panel
+from market_pipeline.mst import extract_mst
 from market_pipeline.pipeline import run_pipeline
 from market_pipeline.returns import compute_log_returns
 from market_pipeline.snapshot import (
@@ -75,7 +76,7 @@ class TestEndToEndPipeline:
         run = run_pipeline(synthetic_config, source=_make_source(block_prices, tmp_path))
         text = run.describe()
         for fragment in ("universe:", "cache[", "ingestion:", "returns:",
-                         "correlation[", "embedding:", "snapshot:", "content hash:"):
+                         "correlation[", "embedding:", "mst:", "snapshot:", "content hash:"):
             assert fragment in text, f"missing diagnostic section {fragment!r}"
 
     def test_artifact_schema_complete(self, synthetic_config, block_prices, tmp_path):
@@ -92,6 +93,25 @@ class TestEndToEndPipeline:
         star = payload["stars"][0]
         assert set(star) == {"ticker", "name", "sector", "cap_tier", "position"}
         assert set(star["position"]) == {"x", "y", "z"}
+
+    def test_artifact_edges_well_formed(self, synthetic_config, block_prices, tmp_path):
+        run = run_pipeline(synthetic_config, source=_make_source(block_prices, tmp_path))
+        payload = json.loads(run.result.path.read_text(encoding="utf-8"))
+
+        edges = payload["edges"]
+        assert len(edges) == payload["summary"]["n_stars"] - 1  # tree: N-1 edges
+        assert payload["summary"]["n_edges"] == len(edges)
+
+        tickers = {s["ticker"] for s in payload["stars"]}
+        for edge in edges:
+            assert set(edge) == {"a", "b", "weight"}
+            assert edge["a"] in tickers and edge["b"] in tickers
+            assert edge["a"] < edge["b"]
+            assert edge["weight"] > 0
+
+        # Every node touched by at least one edge (spanning tree).
+        touched = {e["a"] for e in edges} | {e["b"] for e in edges}
+        assert touched == tickers
 
     def test_stars_sorted_by_ticker(self, synthetic_config, block_prices, tmp_path):
         run = run_pipeline(synthetic_config, source=_make_source(block_prices, tmp_path))
@@ -155,7 +175,9 @@ class TestBuildSnapshotUnit:
         self, block_returns, block_stocks, synthetic_config
     ):
         corr, corr_summary = ledoit_wolf_correlation(block_returns)
-        positions, emb_diag = embed_distances(mantegna_distance(corr))
+        distance = mantegna_distance(corr)
+        positions, emb_diag = embed_distances(distance)
+        edges, _ = extract_mst(distance)
 
         source = _SyntheticSource(returns_to_prices(block_returns))
         panel, report = build_price_panel(
@@ -171,6 +193,7 @@ class TestBuildSnapshotUnit:
             ingestion_report=report,
             correlation_summary=corr_summary,
             embedding_diagnostics=emb_diag,
+            edges=edges,
         )
         x = artifact["stars"][0]["position"]["x"]
         assert x == round(x, synthetic_config.artifact_float_decimals)

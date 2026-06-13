@@ -12,6 +12,7 @@ import {
 
 const ALL_SECTORS: Sector[] = [
   'technology', 'finance', 'healthcare', 'energy', 'consumer',
+  'industrials', 'materials', 'utilities', 'communications', 'real_estate',
 ]
 
 // ─── getSectorCenter ──────────────────────────────────────────────────────────
@@ -56,15 +57,18 @@ describe('getSectorCenter', () => {
       const { x, z } = getSectorCenter(s)
       return Math.hypot(x, z)
     }
-    // Consumer is the outermost sector on arm 0
-    expect(radius('consumer')).toBeGreaterThan(radius('technology'))
-    expect(radius('consumer')).toBeGreaterThan(radius('healthcare'))
-    // Healthcare/energy sit further out than technology/finance
+    // Radial bands increase with theta: tech/finance (inner) → ... →
+    // communications/real_estate (outermost tips).
     expect(radius('healthcare')).toBeGreaterThan(radius('technology'))
-    expect(radius('energy')).toBeGreaterThan(radius('finance'))
+    expect(radius('consumer')).toBeGreaterThan(radius('healthcare'))
+    expect(radius('materials')).toBeGreaterThan(radius('consumer'))
+    expect(radius('communications')).toBeGreaterThan(radius('materials'))
+    // Paired sectors share a band (equal radius).
+    expect(radius('finance')).toBeCloseTo(radius('technology'), 5)
+    expect(radius('real_estate')).toBeCloseTo(radius('communications'), 5)
   })
 
-  it('all five sector centers are well-separated from each other (> 10 units)', () => {
+  it('all ten sector centers are well-separated from each other (> 10 units)', () => {
     const centers = ALL_SECTORS.map(getSectorCenter)
     for (let i = 0; i < centers.length; i++) {
       for (let j = i + 1; j < centers.length; j++) {
@@ -78,7 +82,7 @@ describe('getSectorCenter', () => {
   })
 
   it('sector centers fall within the expected radial range of the spiral', () => {
-    // Spiral runs from ~15 units (inner) to ~54 units (outer) with SPIRAL_A=10
+    // Spiral runs from ~15 units (inner) to ~58 units (outer tips) with SPIRAL_A=10
     for (const sector of ALL_SECTORS) {
       const { x, z } = getSectorCenter(sector)
       const r = Math.hypot(x, z)

@@ -1,14 +1,15 @@
 import { memo } from 'react'
 import Star from './Star'
-import type { StockStar } from '../../types/market'
+import type { GalaxyStar } from '../../types/market'
 
 interface Props {
-  galaxy: StockStar[]
+  galaxy: GalaxyStar[]
   selectedTicker: string | null
   onSelect: (ticker: string) => void
+  morphRef: React.MutableRefObject<number>
 }
 
-function StarField({ galaxy, selectedTicker, onSelect }: Props) {
+function StarField({ galaxy, selectedTicker, onSelect, morphRef }: Props) {
   const hasSelection = selectedTicker !== null
   return (
     <>
@@ -19,6 +20,7 @@ function StarField({ galaxy, selectedTicker, onSelect }: Props) {
           isSelected={star.ticker === selectedTicker}
           hasSelection={hasSelection}
           onSelect={onSelect}
+          morphRef={morphRef}
         />
       ))}
     </>

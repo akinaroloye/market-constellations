@@ -4,9 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "sync-artifact": "node scripts/sync-artifact.mjs",
+    "predev": "npm run sync-artifact",
     "dev": "vite",
+    "prebuild": "npm run sync-artifact",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "pretest": "npm run sync-artifact",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

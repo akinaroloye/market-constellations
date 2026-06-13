@@ -10,8 +10,625 @@
     "window_days": 90,
     "window_end": "2026-06-12"
   },
-  "content_hash": "58342478a2b2a26e3023d7c6eb0a043d0510ee596e61f7ca452af1ec8fce02cb",
-  "created_at": "2026-06-13T01:15:53.189932+00:00",
+  "content_hash": "a0ee34ad708f50d1ef224109b91b79874b32677b51d484068453f2e0de6b0802",
+  "created_at": "2026-06-13T11:48:04.448738+00:00",
+  "edges": [
+    {
+      "a": "AAPL",
+      "b": "GS",
+      "weight": 1.144682
+    },
+    {
+      "a": "ABBV",
+      "b": "BMY",
+      "weight": 1.130296
+    },
+    {
+      "a": "ABT",
+      "b": "DHR",
+      "weight": 1.143561
+    },
+    {
+      "a": "ABT",
+      "b": "ISRG",
+      "weight": 1.160901
+    },
+    {
+      "a": "ABT",
+      "b": "MDT",
+      "weight": 1.072424
+    },
+    {
+      "a": "ADBE",
+      "b": "CRM",
+      "weight": 0.789772
+    },
+    {
+      "a": "AEP",
+      "b": "EXC",
+      "weight": 1.065327
+    },
+    {
+      "a": "AEP",
+      "b": "XEL",
+      "weight": 1.063442
+    },
+    {
+      "a": "AIG",
+      "b": "MET",
+      "weight": 1.188946
+    },
+    {
+      "a": "AMD",
+      "b": "AVGO",
+      "weight": 1.013261
+    },
+    {
+      "a": "AMD",
+      "b": "EA",
+      "weight": 1.323299
+    },
+    {
+      "a": "AMD",
+      "b": "INTC",
+      "weight": 0.824045
+    },
+    {
+      "a": "AMD",
+      "b": "NEM",
+      "weight": 1.002783
+    },
+    {
+      "a": "AMGN",
+      "b": "BMY",
+      "weight": 1.00772
+    },
+    {
+      "a": "AMGN",
+      "b": "GILD",
+      "weight": 1.116671
+    },
+    {
+      "a": "AMGN",
+      "b": "LLY",
+      "weight": 1.056558
+    },
+    {
+      "a": "AMGN",
+      "b": "SHW",
+      "weight": 1.099656
+    },
+    {
+      "a": "AMT",
+      "b": "CCI",
+      "weight": 0.831242
+    },
+    {
+      "a": "AMZN",
+      "b": "GOOGL",
+      "weight": 1.062139
+    },
+    {
+      "a": "AMZN",
+      "b": "META",
+      "weight": 1.047414
+    },
+    {
+      "a": "APD",
+      "b": "DOW",
+      "weight": 1.191082
+    },
+    {
+      "a": "APD",
+      "b": "LIN",
+      "weight": 1.154918
+    },
+    {
+      "a": "AXP",
+      "b": "COF",
+      "weight": 0.879658
+    },
+    {
+      "a": "BA",
+      "b": "GE",
+      "weight": 1.033944
+    },
+    {
+      "a": "BAC",
+      "b": "C",
+      "weight": 0.893617
+    },
+    {
+      "a": "BAC",
+      "b": "SCHW",
+      "weight": 1.092999
+    },
+    {
+      "a": "BAC",
+      "b": "USB",
+      "weight": 0.935437
+    },
+    {
+      "a": "BAC",
+      "b": "WFC",
+      "weight": 0.917009
+    },
+    {
+      "a": "BKR",
+      "b": "HAL",
+      "weight": 0.962051
+    },
+    {
+      "a": "BKR",
+      "b": "SLB",
+      "weight": 0.881206
+    },
+    {
+      "a": "BLK",
+      "b": "COF",
+      "weight": 0.998649
+    },
+    {
+      "a": "BMY",
+      "b": "PFE",
+      "weight": 1.134602
+    },
+    {
+      "a": "C",
+      "b": "GS",
+      "weight": 0.869779
+    },
+    {
+      "a": "CAT",
+      "b": "DE",
+      "weight": 1.022608
+    },
+    {
+      "a": "CAT",
+      "b": "GE",
+      "weight": 1.043997
+    },
+    {
+      "a": "CAT",
+      "b": "NEM",
+      "weight": 0.983115
+    },
+    {
+      "a": "CAT",
+      "b": "NUE",
+      "weight": 1.0581
+    },
+    {
+      "a": "CAT",
+      "b": "SLB",
+      "weight": 1.132277
+    },
+    {
+      "a": "CAT",
+      "b": "TXN",
+      "weight": 0.991301
+    },
+    {
+      "a": "CCI",
+      "b": "PSA",
+      "weight": 1.151718
+    },
+    {
+      "a": "CHTR",
+      "b": "CMCSA",
+      "weight": 0.783971
+    },
+    {
+      "a": "CI",
+      "b": "CVS",
+      "weight": 1.098858
+    },
+    {
+      "a": "CI",
+      "b": "WELL",
+      "weight": 1.217794
+    },
+    {
+      "a": "CL",
+      "b": "KO",
+      "weight": 1.130338
+    },
+    {
+      "a": "CL",
+      "b": "PG",
+      "weight": 0.99358
+    },
+    {
+      "a": "CMCSA",
+      "b": "UNP",
+      "weight": 1.149399
+    },
+    {
+      "a": "CMCSA",
+      "b": "VZ",
+      "weight": 1.156694
+    },
+    {
+      "a": "COF",
+      "b": "DIS",
+      "weight": 1.109555
+    },
+    {
+      "a": "COF",
+      "b": "MA",
+      "weight": 1.134021
+    },
+    {
+      "a": "COF",
+      "b": "MET",
+      "weight": 0.968024
+    },
+    {
+      "a": "COF",
+      "b": "MS",
+      "weight": 0.889009
+    },
+    {
+      "a": "COP",
+      "b": "EOG",
+      "weight": 0.812898
+    },
+    {
+      "a": "COP",
+      "b": "OXY",
+      "weight": 0.829481
+    },
+    {
+      "a": "COST",
+      "b": "WMT",
+      "weight": 1.043269
+    },
+    {
+      "a": "CRM",
+      "b": "IBM",
+      "weight": 0.977745
+    },
+    {
+      "a": "CRM",
+      "b": "MSFT",
+      "weight": 0.901645
+    },
+    {
+      "a": "CSCO",
+      "b": "TTWO",
+      "weight": 1.148874
+    },
+    {
+      "a": "CVS",
+      "b": "UNH",
+      "weight": 1.039161
+    },
+    {
+      "a": "CVX",
+      "b": "EOG",
+      "weight": 0.873094
+    },
+    {
+      "a": "CVX",
+      "b": "XOM",
+      "weight": 0.869811
+    },
+    {
+      "a": "D",
+      "b": "SO",
+      "weight": 1.072369
+    },
+    {
+      "a": "DG",
+      "b": "HD",
+      "weight": 1.133501
+    },
+    {
+      "a": "DG",
+      "b": "TGT",
+      "weight": 1.201401
+    },
+    {
+      "a": "DHR",
+      "b": "TMO",
+      "weight": 0.961488
+    },
+    {
+      "a": "DIS",
+      "b": "NKE",
+      "weight": 1.165767
+    },
+    {
+      "a": "DOW",
+      "b": "OXY",
+      "weight": 0.959829
+    },
+    {
+      "a": "DUK",
+      "b": "SO",
+      "weight": 1.050384
+    },
+    {
+      "a": "DVN",
+      "b": "EOG",
+      "weight": 0.801128
+    },
+    {
+      "a": "DVN",
+      "b": "OKE",
+      "weight": 0.979288
+    },
+    {
+      "a": "ECL",
+      "b": "MMM",
+      "weight": 1.086846
+    },
+    {
+      "a": "ECL",
+      "b": "PG",
+      "weight": 1.079097
+    },
+    {
+      "a": "ECL",
+      "b": "SHW",
+      "weight": 0.978635
+    },
+    {
+      "a": "EOG",
+      "b": "HAL",
+      "weight": 1.049631
+    },
+    {
+      "a": "EOG",
+      "b": "VLO",
+      "weight": 0.916691
+    },
+    {
+      "a": "EQIX",
+      "b": "EXC",
+      "weight": 1.182622
+    },
+    {
+      "a": "FCX",
+      "b": "GS",
+      "weight": 0.995663
+    },
+    {
+      "a": "FCX",
+      "b": "NEM",
+      "weight": 0.894226
+    },
+    {
+      "a": "FCX",
+      "b": "TMO",
+      "weight": 1.13169
+    },
+    {
+      "a": "FCX",
+      "b": "TSLA",
+      "weight": 0.973694
+    },
+    {
+      "a": "GE",
+      "b": "HD",
+      "weight": 1.044283
+    },
+    {
+      "a": "GE",
+      "b": "HON",
+      "weight": 1.035046
+    },
+    {
+      "a": "GE",
+      "b": "RTX",
+      "weight": 1.008456
+    },
+    {
+      "a": "GILD",
+      "b": "MRK",
+      "weight": 1.123144
+    },
+    {
+      "a": "GIS",
+      "b": "PEP",
+      "weight": 1.130231
+    },
+    {
+      "a": "GS",
+      "b": "MS",
+      "weight": 0.822362
+    },
+    {
+      "a": "GS",
+      "b": "NVDA",
+      "weight": 1.016354
+    },
+    {
+      "a": "HD",
+      "b": "LOW",
+      "weight": 0.828236
+    },
+    {
+      "a": "HD",
+      "b": "PSA",
+      "weight": 1.021768
+    },
+    {
+      "a": "HD",
+      "b": "SHW",
+      "weight": 0.936791
+    },
+    {
+      "a": "HD",
+      "b": "TJX",
+      "weight": 1.134765
+    },
+    {
+      "a": "HD",
+      "b": "UPS",
+      "weight": 1.110364
+    },
+    {
+      "a": "INTC",
+      "b": "QCOM",
+      "weight": 1.004598
+    },
+    {
+      "a": "JNJ",
+      "b": "MRK",
+      "weight": 1.150039
+    },
+    {
+      "a": "JPM",
+      "b": "WFC",
+      "weight": 0.956882
+    },
+    {
+      "a": "KMI",
+      "b": "OKE",
+      "weight": 1.06302
+    },
+    {
+      "a": "KMI",
+      "b": "WMB",
+      "weight": 1.006405
+    },
+    {
+      "a": "LMT",
+      "b": "RTX",
+      "weight": 1.045198
+    },
+    {
+      "a": "MA",
+      "b": "NFLX",
+      "weight": 1.259255
+    },
+    {
+      "a": "MA",
+      "b": "V",
+      "weight": 0.936835
+    },
+    {
+      "a": "MCD",
+      "b": "PG",
+      "weight": 1.169027
+    },
+    {
+      "a": "MCD",
+      "b": "YUM",
+      "weight": 1.119892
+    },
+    {
+      "a": "META",
+      "b": "NVDA",
+      "weight": 1.108715
+    },
+    {
+      "a": "MPC",
+      "b": "PSX",
+      "weight": 0.781064
+    },
+    {
+      "a": "MPC",
+      "b": "VLO",
+      "weight": 0.730656
+    },
+    {
+      "a": "MSFT",
+      "b": "ORCL",
+      "weight": 0.899145
+    },
+    {
+      "a": "NEE",
+      "b": "XEL",
+      "weight": 1.065602
+    },
+    {
+      "a": "NVDA",
+      "b": "ORCL",
+      "weight": 1.125122
+    },
+    {
+      "a": "O",
+      "b": "PLD",
+      "weight": 1.147558
+    },
+    {
+      "a": "O",
+      "b": "WELL",
+      "weight": 1.109787
+    },
+    {
+      "a": "ORCL",
+      "b": "TTWO",
+      "weight": 1.051859
+    },
+    {
+      "a": "PEP",
+      "b": "PG",
+      "weight": 1.14108
+    },
+    {
+      "a": "PEP",
+      "b": "WMT",
+      "weight": 1.187627
+    },
+    {
+      "a": "PLD",
+      "b": "PSA",
+      "weight": 1.060257
+    },
+    {
+      "a": "PLD",
+      "b": "SPG",
+      "weight": 1.078946
+    },
+    {
+      "a": "PNC",
+      "b": "USB",
+      "weight": 0.878825
+    },
+    {
+      "a": "ROST",
+      "b": "TJX",
+      "weight": 1.092566
+    },
+    {
+      "a": "SBUX",
+      "b": "V",
+      "weight": 1.088955
+    },
+    {
+      "a": "SO",
+      "b": "XEL",
+      "weight": 1.061572
+    },
+    {
+      "a": "SRE",
+      "b": "WELL",
+      "weight": 1.13814
+    },
+    {
+      "a": "SRE",
+      "b": "XEL",
+      "weight": 1.06138
+    },
+    {
+      "a": "T",
+      "b": "TMUS",
+      "weight": 1.02347
+    },
+    {
+      "a": "T",
+      "b": "VZ",
+      "weight": 1.00249
+    },
+    {
+      "a": "TXN",
+      "b": "UNP",
+      "weight": 1.123558
+    }
+  ],
   "inputs": {
     "excluded_tickers": [],
     "panel_end": "2026-06-12",
@@ -20,7 +637,7 @@
     "universe_hash": "8400de4fe3ec0ce04b5917b2be0f669d227e87933672f9aea816ab4f91f223b1"
   },
   "pipeline_version": "0.1.0",
-  "schema_version": "2a.1",
+  "schema_version": "2b.1",
   "stars": [
     {
       "cap_tier": "large",
@@ -1391,6 +2008,7 @@
     "embedding_stress_1": 0.269983,
     "mean_pairwise_correlation": 0.073755,
     "median_pairwise_correlation": 0.072351,
+    "n_edges": 123,
     "n_observations": 90,
     "n_stars": 124,
     "shrinkage_alpha": 0.211465

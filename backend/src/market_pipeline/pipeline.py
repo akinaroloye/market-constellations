@@ -17,6 +17,7 @@ from market_pipeline.datasources.base import DataSource
 from market_pipeline.distance import mantegna_distance
 from market_pipeline.embedding import EmbeddingDiagnostics, embed_distances
 from market_pipeline.ingestion import IngestionReport, build_price_panel
+from market_pipeline.mst import MSTDiagnostics, extract_mst
 from market_pipeline.returns import ReturnsSummary, compute_log_returns, summarize_returns
 from market_pipeline.snapshot import SnapshotResult, build_snapshot, write_snapshot
 from market_pipeline.universe import describe_universe, load_universe
@@ -33,6 +34,7 @@ class PipelineRun:
     returns: ReturnsSummary
     correlation: CorrelationSummary
     embedding: EmbeddingDiagnostics
+    mst: MSTDiagnostics
 
     def describe(self) -> str:
         return "\n".join(
@@ -43,6 +45,7 @@ class PipelineRun:
                 self.returns.describe(),
                 self.correlation.describe(),
                 self.embedding.describe(),
+                self.mst.describe(),
                 self.result.describe(),
                 f"content hash: {self.result.content_hash}",
             ]
@@ -79,6 +82,8 @@ def run_pipeline(config: PipelineConfig, source: CachingDataSource | None = None
     correlation, correlation_summary = ledoit_wolf_correlation(returns)
     distance = mantegna_distance(correlation)
 
+    # Embedding and MST both consume the distance matrix independently.
+    # MST is RNG-free, so extracting it cannot perturb the embedding.
     positions, embedding_diagnostics = embed_distances(
         distance,
         dimensions=config.embedding_dimensions,
@@ -86,6 +91,7 @@ def run_pipeline(config: PipelineConfig, source: CachingDataSource | None = None
         n_init=config.embedding_n_init,
         target_rms_radius=config.target_rms_radius,
     )
+    edges, mst_diagnostics = extract_mst(distance)
 
     included = [s for s in stocks if s.ticker in set(positions.index)]
     artifact = build_snapshot(
@@ -96,6 +102,7 @@ def run_pipeline(config: PipelineConfig, source: CachingDataSource | None = None
         ingestion_report=ingestion_report,
         correlation_summary=correlation_summary,
         embedding_diagnostics=embedding_diagnostics,
+        edges=edges,
     )
     result = write_snapshot(artifact, config.artifacts_dir)
 
@@ -107,4 +114,5 @@ def run_pipeline(config: PipelineConfig, source: CachingDataSource | None = None
         returns=returns_summary,
         correlation=correlation_summary,
         embedding=embedding_diagnostics,
+        mst=mst_diagnostics,
     )

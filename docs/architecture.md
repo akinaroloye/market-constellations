@@ -21,20 +21,37 @@ Two halves: a **Python data pipeline** (Phase 2A) that turns real market prices 
                               Mantegna distance  d = √(2(1−ρ))
                                            │
                                            ▼
-                          SMACOF 3D embedding (full distance matrix)
-                          + canonical orientation (PCA axes, fixed signs,
-                            RMS radius 40)   stress-1 published
-                                           │
+                          SMACOF 3D embedding (full distance matrix)      ──┐
+                          + canonical orientation (PCA axes, fixed signs,    │ both consume
+                            RMS radius 40)   stress-1 published              │ the distance
+                                           │                                 │ matrix; MST is
+                          minimum spanning tree (Mantegna distance) ────────┘ RNG-free, so it
+                          N-1 edges, hub + bridge diagnostics                 cannot perturb
+                                           │                                 the embedding
                                            ▼
                         snapshot-{date}-{hash}.json   (content-hashed,
-                        byte-identical for identical inputs + config)
+                        byte-identical for identical inputs + config;
+                        carries stars[] + edges[])
 ```
+
+The MST (Phase 2B) is extracted in the backend from the **true** Mantegna distance matrix, not from the lossy 3D embedding — so the constellation edges reflect real correlation structure. The frontend renders the edge list verbatim and never recomputes structure. Adding the MST stage was purely additive: star positions in the 2b artifact are byte-identical to the 2a artifact.
 
 Every stage returns a diagnostic report (ingestion exclusions by name, returns statistics, shrinkage α, embedding stress); the CLI prints them all. Statistical decisions and their defenses are documented in [backend/README.md](../backend/README.md). One honest number worth knowing: real market structure is intrinsically high-dimensional, so the 3D embedding of ~100+ real assets carries Kruskal stress-1 around 0.26 — substantial distance distortion. The embedding preserves cluster topology (which stocks belong together) rather than exact pairwise distances, and the artifact publishes its own stress so nobody has to take the layout on faith.
 
 ---
 
-# Part II — Frontend (Phase 1)
+# Part II — Frontend (Phase 1 + 2B)
+
+## Designed ↔ Measured (Phase 2B)
+
+The frontend loads the canonical artifact (synced into a gitignored `snapshot.generated.json` by `scripts/sync-artifact.mjs`; the backend file stays the single source of truth) and renders the **same 124-star universe** in two layouts:
+
+- **Designed** — the Phase 1 artistic spiral, extended to all 10 sectors, generated deterministically per star.
+- **Measured** — the correlation-derived positions, taken verbatim from the artifact.
+
+A single shared scalar `morphRef ∈ [0,1]` drives the transition. `MorphDriver` eases it toward the target (0 or 1) with frame-rate-independent exponential damping; every `Star` and every constellation edge independently computes `lerp(designed, measured, morph)` each frame. The only shared mutable state is that one number — stars and edges stay decoupled. Selection (keyed by ticker) and camera state survive the toggle; `CameraRig` follows the selected star's *live morphed* position.
+
+The **MST constellation** renders as one additive `LineSegments` with per-vertex colours: faint cool grey by default, the selected star's incident edges brightened and the rest dimmed on selection — emphasis without a second draw call. The **metadata panel** reads `summary`/`config` straight from the artifact (no hardcoded values).
 
 ## Component Hierarchy
 

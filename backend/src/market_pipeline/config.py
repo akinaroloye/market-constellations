@@ -16,7 +16,7 @@ DEFAULT_UNIVERSE_PATH = _BACKEND_ROOT / "data" / "universe.csv"
 DEFAULT_CACHE_DIR = _BACKEND_ROOT / "data" / "cache"
 DEFAULT_ARTIFACTS_DIR = _BACKEND_ROOT / "artifacts" / "snapshots"
 
-SCHEMA_VERSION = "2a.1"
+SCHEMA_VERSION = "2b.1"
 
 
 @dataclass(frozen=True)
