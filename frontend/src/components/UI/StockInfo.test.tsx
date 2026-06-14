@@ -1,16 +1,16 @@
 import { render } from '@testing-library/react'
-import StockInfo from './StockInfo'
-import type { StockStar } from '../../types/market'
+import StockInfo, { describeStructure } from './StockInfo'
+import type { StockDefinition, NodeRole } from '../../types/market'
 
-const MOCK_STAR: StockStar = {
+type SelectedStock = StockDefinition & { degree: number; role: NodeRole }
+
+const MOCK_STAR: SelectedStock = {
   ticker: 'AAPL',
   name: 'Apple Inc.',
   sector: 'technology',
   marketCapTier: 'large',
-  position: { x: 0, y: 0, z: 0 },
-  color: '#4fc3f7',
-  radius: 0.6,
-  phaseOffset: 0,
+  degree: 3,
+  role: 'normal',
 }
 
 describe('StockInfo', () => {
@@ -30,7 +30,7 @@ describe('StockInfo', () => {
     const tiers = ['large', 'mid', 'small'] as const
     const labels = ['Large Cap', 'Mid Cap', 'Small Cap']
     tiers.forEach((tier, i) => {
-      const star: StockStar = { ...MOCK_STAR, marketCapTier: tier }
+      const star: SelectedStock = { ...MOCK_STAR, marketCapTier: tier }
       const { container } = render(<StockInfo stock={star} />)
       expect(container).toHaveTextContent(labels[i])
     })
@@ -48,5 +48,33 @@ describe('StockInfo', () => {
 
   it('renders empty content without throwing when stock is null', () => {
     expect(() => render(<StockInfo stock={null} />)).not.toThrow()
+  })
+
+  it('shows the structural label and connection count for a hub', () => {
+    const hub: SelectedStock = { ...MOCK_STAR, ticker: 'HD', role: 'hub', degree: 7 }
+    const { container } = render(<StockInfo stock={hub} />)
+    expect(container).toHaveTextContent('Structural hub')
+    expect(container).toHaveTextContent('7 MST connections')
+  })
+
+  it('shows a bridge label', () => {
+    const bridge: SelectedStock = { ...MOCK_STAR, ticker: 'AMD', role: 'bridge', degree: 4 }
+    const { container } = render(<StockInfo stock={bridge} />)
+    expect(container).toHaveTextContent('Bridge node')
+    expect(container).toHaveTextContent('4 MST connections')
+  })
+})
+
+describe('describeStructure', () => {
+  it('labels each role correctly', () => {
+    expect(describeStructure('hub', 7).label).toBe('Structural hub')
+    expect(describeStructure('bridge', 4).label).toBe('Bridge node')
+    expect(describeStructure('peripheral', 1).label).toBe('Peripheral node')
+    expect(describeStructure('normal', 3).label).toBeNull()
+  })
+
+  it('pluralizes the connection count', () => {
+    expect(describeStructure('peripheral', 1).connections).toBe('1 MST connection')
+    expect(describeStructure('hub', 5).connections).toBe('5 MST connections')
   })
 })

@@ -17,7 +17,7 @@ from market_pipeline.datasources.cache import CachingDataSource
 from market_pipeline.distance import mantegna_distance
 from market_pipeline.embedding import embed_distances
 from market_pipeline.ingestion import build_price_panel
-from market_pipeline.mst import extract_mst
+from market_pipeline.mst import classify_nodes, extract_mst
 from market_pipeline.pipeline import run_pipeline
 from market_pipeline.returns import compute_log_returns
 from market_pipeline.snapshot import (
@@ -91,8 +91,18 @@ class TestEndToEndPipeline:
         assert payload["summary"]["embedding_stress_1"] > 0.0
 
         star = payload["stars"][0]
-        assert set(star) == {"ticker", "name", "sector", "cap_tier", "position"}
+        assert set(star) == {
+            "ticker", "name", "sector", "cap_tier", "position", "degree", "role",
+        }
         assert set(star["position"]) == {"x", "y", "z"}
+        assert star["role"] in {"hub", "bridge", "peripheral", "normal"}
+        assert isinstance(star["degree"], int)
+
+    def test_star_degrees_sum_to_twice_edge_count(self, synthetic_config, block_prices, tmp_path):
+        run = run_pipeline(synthetic_config, source=_make_source(block_prices, tmp_path))
+        payload = json.loads(run.result.path.read_text(encoding="utf-8"))
+        total = sum(s["degree"] for s in payload["stars"])
+        assert total == 2 * len(payload["edges"])
 
     def test_artifact_edges_well_formed(self, synthetic_config, block_prices, tmp_path):
         run = run_pipeline(synthetic_config, source=_make_source(block_prices, tmp_path))
@@ -178,6 +188,7 @@ class TestBuildSnapshotUnit:
         distance = mantegna_distance(corr)
         positions, emb_diag = embed_distances(distance)
         edges, _ = extract_mst(distance)
+        node_structure = classify_nodes(edges, list(positions.index))
 
         source = _SyntheticSource(returns_to_prices(block_returns))
         panel, report = build_price_panel(
@@ -194,6 +205,7 @@ class TestBuildSnapshotUnit:
             correlation_summary=corr_summary,
             embedding_diagnostics=emb_diag,
             edges=edges,
+            node_structure=node_structure,
         )
         x = artifact["stars"][0]["position"]["x"]
         assert x == round(x, synthetic_config.artifact_float_decimals)

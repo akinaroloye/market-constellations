@@ -1,6 +1,6 @@
 import { useMemo, useRef, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending } from 'three'
+import { AdditiveBlending, Color } from 'three'
 import type { BufferAttribute, BufferGeometry } from 'three'
 import type { GalaxyStar } from '../../types/market'
 import type { GalaxyEdge } from '../../utils/galaxy'
@@ -8,21 +8,34 @@ import { edgeTouches } from '../../utils/galaxy'
 
 // Per-vertex RGB lets one LineSegments draw the whole MST while emphasis
 // is expressed through brightness — no second draw call, no per-edge
-// opacity. Kept dim so the constellation reads as faint filaments behind
-// the stars, never as a network diagram.
-const BASE: [number, number, number] = [0.26, 0.34, 0.5]   // faint cool grey-blue
-const FADED: [number, number, number] = [0.12, 0.16, 0.24] // non-incident while selecting
-const HIGHLIGHT: [number, number, number] = [0.75, 0.9, 1.0] // local constellation
+// opacity.
+//
+// Brightness is tuned against the bloom luminanceThreshold (0.2): BASE
+// sits BELOW it so resting edges read as faint filaments and never bloom
+// (galaxy first, graph second); the selected constellation sits well
+// ABOVE it so incident edges glow.
+type RGB = [number, number, number]
+const BASE: RGB = [0.16, 0.21, 0.31]   // faint cool grey-blue, below bloom threshold
+const FADED: RGB = [0.05, 0.06, 0.09]  // non-incident while selecting — nearly vanishes
+const HIGHLIGHT_WHITE: RGB = [0.95, 1.0, 1.0]  // local constellation, blooms
+// How far the highlight is tinted toward the selected star's sector colour.
+// Restrained — identity, not decoration.
+const SECTOR_TINT = 0.3
 
 interface Props {
   stars: GalaxyStar[]
   edges: GalaxyEdge[]
   morphRef: React.MutableRefObject<number>
   selectedTicker: string | null
+  // Sector colour of the selected star; the highlight inherits a hint of it.
+  selectedColor: string | null
 }
 
-export default function ConstellationEdges({ stars, edges, morphRef, selectedTicker }: Props) {
+export default function ConstellationEdges({
+  stars, edges, morphRef, selectedTicker, selectedColor,
+}: Props) {
   const geomRef = useRef<BufferGeometry | null>(null)
+  const tintColor = useMemo(() => new Color(), [])
 
   // Preallocated buffers: two vertices per edge, three floats per vertex.
   const { positions, colors } = useMemo(() => {
@@ -30,18 +43,28 @@ export default function ConstellationEdges({ stars, edges, morphRef, selectedTic
     return { positions: new Float32Array(n), colors: new Float32Array(n) }
   }, [edges.length])
 
-  // Recompute vertex colours only when the selection changes.
+  // Recompute vertex colours only when the selection (or its colour) changes.
   useEffect(() => {
+    // Highlight = mostly white with a restrained lean toward the sector colour.
+    let highlight: RGB = HIGHLIGHT_WHITE
+    if (selectedColor) {
+      tintColor.set(selectedColor)
+      highlight = [
+        HIGHLIGHT_WHITE[0] * (1 - SECTOR_TINT) + tintColor.r * SECTOR_TINT,
+        HIGHLIGHT_WHITE[1] * (1 - SECTOR_TINT) + tintColor.g * SECTOR_TINT,
+        HIGHLIGHT_WHITE[2] * (1 - SECTOR_TINT) + tintColor.b * SECTOR_TINT,
+      ]
+    }
     for (let i = 0; i < edges.length; i++) {
       const incident = selectedTicker !== null && edgeTouches(edges[i], selectedTicker)
-      const rgb = selectedTicker === null ? BASE : incident ? HIGHLIGHT : FADED
+      const rgb = selectedTicker === null ? BASE : incident ? highlight : FADED
       const o = i * 6
       colors[o + 0] = rgb[0]; colors[o + 1] = rgb[1]; colors[o + 2] = rgb[2]
       colors[o + 3] = rgb[0]; colors[o + 4] = rgb[1]; colors[o + 5] = rgb[2]
     }
     const attr = geomRef.current?.attributes.color as BufferAttribute | undefined
     if (attr) attr.needsUpdate = true
-  }, [edges, colors, selectedTicker])
+  }, [edges, colors, selectedTicker, selectedColor, tintColor])
 
   // Endpoints follow the morph each frame so edges stay attached to stars
   // through the Designed↔Measured transition.

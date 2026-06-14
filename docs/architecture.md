@@ -36,6 +36,8 @@ Two halves: a **Python data pipeline** (Phase 2A) that turns real market prices 
 
 The MST (Phase 2B) is extracted in the backend from the **true** Mantegna distance matrix, not from the lossy 3D embedding — so the constellation edges reflect real correlation structure. The frontend renders the edge list verbatim and never recomputes structure. Adding the MST stage was purely additive: star positions in the 2b artifact are byte-identical to the 2a artifact.
 
+Each star also carries a backend-computed structural **role** (`hub` / `bridge` / `peripheral` / `normal`) and MST `degree` (schema `2b.2`) — one definition of "what is a hub," computed once and rendered by the frontend, never re-derived. See [mst-analysis.md](mst-analysis.md) for what these surface (e.g. Home Depot as the structural hub, AMD–EA as the weakest bridge).
+
 Every stage returns a diagnostic report (ingestion exclusions by name, returns statistics, shrinkage α, embedding stress); the CLI prints them all. Statistical decisions and their defenses are documented in [backend/README.md](../backend/README.md). One honest number worth knowing: real market structure is intrinsically high-dimensional, so the 3D embedding of ~100+ real assets carries Kruskal stress-1 around 0.26 — substantial distance distortion. The embedding preserves cluster topology (which stocks belong together) rather than exact pairwise distances, and the artifact publishes its own stress so nobody has to take the layout on faith.
 
 ---
@@ -51,7 +53,7 @@ The frontend loads the canonical artifact (synced into a gitignored `snapshot.ge
 
 A single shared scalar `morphRef ∈ [0,1]` drives the transition. `MorphDriver` eases it toward the target (0 or 1) with frame-rate-independent exponential damping; every `Star` and every constellation edge independently computes `lerp(designed, measured, morph)` each frame. The only shared mutable state is that one number — stars and edges stay decoupled. Selection (keyed by ticker) and camera state survive the toggle; `CameraRig` follows the selected star's *live morphed* position.
 
-The **MST constellation** renders as one additive `LineSegments` with per-vertex colours: faint cool grey by default, the selected star's incident edges brightened and the rest dimmed on selection — emphasis without a second draw call. The **metadata panel** reads `summary`/`config` straight from the artifact (no hardcoded values).
+The **MST constellation** renders as one additive `LineSegments` with per-vertex colours: faint cool grey by default — tuned *below* the bloom `luminanceThreshold` so resting edges recede (galaxy first, graph second) — and on selection the incident edges brighten *above* the threshold (so they glow) while the rest fade nearly to black. The highlight is tinted a restrained 30% toward the selected star's sector colour, so a selected constellation carries the star's identity. The **metadata panel** reads `summary`/`config` straight from the artifact (no hardcoded values); when a star is selected, **StockInfo** surfaces only that star's structural role and MST degree — never global market facts.
 
 ## Component Hierarchy
 

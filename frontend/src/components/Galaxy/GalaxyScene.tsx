@@ -123,6 +123,7 @@ export default function GalaxyScene() {
           edges={edges}
           morphRef={morphRef}
           selectedTicker={selectedTicker}
+          selectedColor={selectedStar?.color ?? null}
         />
 
         <MorphDriver morphRef={morphRef} target={morphTarget} />

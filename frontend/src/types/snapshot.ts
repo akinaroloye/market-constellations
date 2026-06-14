@@ -1,4 +1,4 @@
-import type { Sector, MarketCapTier } from './market'
+import type { Sector, MarketCapTier, NodeRole } from './market'
 
 // Mirrors the Phase 2 canonical artifact (schema 2b.x). These types
 // describe the artifact as-loaded; the frontend never writes it.
@@ -9,6 +9,8 @@ export interface SnapshotStar {
   sector: Sector
   cap_tier: MarketCapTier
   position: { x: number; y: number; z: number }
+  degree: number
+  role: NodeRole
 }
 
 export interface SnapshotEdge {

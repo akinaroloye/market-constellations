@@ -14,6 +14,7 @@ const SECTORS = new Set([
   'industrials', 'materials', 'utilities', 'communications', 'real_estate',
 ])
 const CAP_TIERS = new Set(['large', 'mid', 'small'])
+const ROLES = new Set(['hub', 'bridge', 'peripheral', 'normal'])
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -64,6 +65,12 @@ export function validateSnapshot(raw: unknown): Snapshot {
     const pos = star.position as Record<string, unknown> | undefined
     if (!pos || !isFiniteNumber(pos.x) || !isFiniteNumber(pos.y) || !isFiniteNumber(pos.z)) {
       throw new SnapshotError(`star ${star.ticker}: position must have finite x, y, z`)
+    }
+    if (!isFiniteNumber(star.degree)) {
+      throw new SnapshotError(`star ${star.ticker}: degree must be a finite number`)
+    }
+    if (!ROLES.has(star.role as string)) {
+      throw new SnapshotError(`star ${star.ticker}: invalid role '${star.role}'`)
     }
   }
 

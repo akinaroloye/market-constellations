@@ -24,7 +24,7 @@ from market_pipeline.config import SCHEMA_VERSION, PipelineConfig
 from market_pipeline.correlation import CorrelationSummary
 from market_pipeline.embedding import EmbeddingDiagnostics
 from market_pipeline.ingestion import IngestionReport
-from market_pipeline.mst import MSTEdge
+from market_pipeline.mst import MSTEdge, NodeStructure
 from market_pipeline.universe import Stock
 
 
@@ -81,6 +81,7 @@ def build_snapshot(
     correlation_summary: CorrelationSummary,
     embedding_diagnostics: EmbeddingDiagnostics,
     edges: list[MSTEdge],
+    node_structure: dict[str, NodeStructure],
 ) -> dict:
     """Assemble the artifact dict (hashed content + content_hash field)."""
     by_ticker = {s.ticker: s for s in stocks}
@@ -90,6 +91,7 @@ def build_snapshot(
     for ticker in sorted(positions.index):
         stock = by_ticker[ticker]
         row = positions.loc[ticker]
+        structure = node_structure[ticker]
         stars.append(
             {
                 "ticker": ticker,
@@ -101,6 +103,8 @@ def build_snapshot(
                     "y": float(row["y"]),
                     "z": float(row["z"]),
                 },
+                "degree": structure.degree,
+                "role": structure.role,
             }
         )
 

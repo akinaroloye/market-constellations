@@ -10,8 +10,8 @@
     "window_days": 90,
     "window_end": "2026-06-12"
   },
-  "content_hash": "a0ee34ad708f50d1ef224109b91b79874b32677b51d484068453f2e0de6b0802",
-  "created_at": "2026-06-13T11:48:04.448738+00:00",
+  "content_hash": "1b71fb393ff60d1c88decf652415fac6d8d7fa2773249c87f795b3fd42a86362",
+  "created_at": "2026-06-14T00:41:20.037955+00:00",
   "edges": [
     {
       "a": "AAPL",
@@ -637,1369 +637,1617 @@
     "universe_hash": "8400de4fe3ec0ce04b5917b2be0f669d227e87933672f9aea816ab4f91f223b1"
   },
   "pipeline_version": "0.1.0",
-  "schema_version": "2b.1",
+  "schema_version": "2b.2",
   "stars": [
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Apple",
       "position": {
         "x": -36.811192,
         "y": -3.33056,
         "z": 18.791787
       },
+      "role": "peripheral",
       "sector": "technology",
       "ticker": "AAPL"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "AbbVie",
       "position": {
         "x": 25.259093,
         "y": 3.675167,
         "z": 11.659889
       },
+      "role": "peripheral",
       "sector": "healthcare",
       "ticker": "ABBV"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Abbott Laboratories",
       "position": {
         "x": -1.915898,
         "y": 0.795215,
         "z": -38.539617
       },
+      "role": "bridge",
       "sector": "healthcare",
       "ticker": "ABT"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Adobe",
       "position": {
         "x": 4.48481,
         "y": -36.21089,
         "z": -27.83789
       },
+      "role": "peripheral",
       "sector": "technology",
       "ticker": "ADBE"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "American Electric Power",
       "position": {
         "x": 26.40127,
         "y": 26.944767,
         "z": 14.953823
       },
+      "role": "normal",
       "sector": "utilities",
       "ticker": "AEP"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "American International Group",
       "position": {
         "x": -4.582797,
         "y": 19.825029,
         "z": -33.204098
       },
+      "role": "peripheral",
       "sector": "finance",
       "ticker": "AIG"
     },
     {
       "cap_tier": "mid",
+      "degree": 4,
       "name": "Advanced Micro Devices",
       "position": {
         "x": -20.592411,
         "y": -19.709844,
         "z": 32.674144
       },
+      "role": "bridge",
       "sector": "technology",
       "ticker": "AMD"
     },
     {
       "cap_tier": "mid",
+      "degree": 4,
       "name": "Amgen",
       "position": {
         "x": -4.114141,
         "y": 26.808251,
         "z": 21.479044
       },
+      "role": "normal",
       "sector": "healthcare",
       "ticker": "AMGN"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "American Tower",
       "position": {
         "x": 19.739674,
         "y": 27.141723,
         "z": -19.109733
       },
+      "role": "peripheral",
       "sector": "real_estate",
       "ticker": "AMT"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Amazon",
       "position": {
         "x": -29.13644,
         "y": -24.848399,
         "z": 9.914712
       },
+      "role": "normal",
       "sector": "technology",
       "ticker": "AMZN"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Air Products",
       "position": {
         "x": 20.363527,
         "y": -8.57753,
         "z": 37.900607
       },
+      "role": "bridge",
       "sector": "materials",
       "ticker": "APD"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Broadcom",
       "position": {
         "x": -15.51015,
         "y": -32.812445,
         "z": 23.169156
       },
+      "role": "peripheral",
       "sector": "technology",
       "ticker": "AVGO"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "American Express",
       "position": {
         "x": -32.940553,
         "y": -17.439673,
         "z": -17.22037
       },
+      "role": "peripheral",
       "sector": "finance",
       "ticker": "AXP"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Boeing",
       "position": {
         "x": -33.981963,
         "y": 15.400703,
         "z": 11.824402
       },
+      "role": "peripheral",
       "sector": "industrials",
       "ticker": "BA"
     },
     {
       "cap_tier": "large",
+      "degree": 4,
       "name": "Bank of America",
       "position": {
         "x": -33.045553,
         "y": -4.799561,
         "z": -18.506226
       },
+      "role": "normal",
       "sector": "finance",
       "ticker": "BAC"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Baker Hughes",
       "position": {
         "x": 6.835252,
         "y": -24.980978,
         "z": 30.22988
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "BKR"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "BlackRock",
       "position": {
         "x": -35.660432,
         "y": -0.423526,
         "z": 5.76505
       },
+      "role": "peripheral",
       "sector": "finance",
       "ticker": "BLK"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Bristol-Myers Squibb",
       "position": {
         "x": 2.155573,
         "y": 33.581105,
         "z": 5.752056
       },
+      "role": "normal",
       "sector": "healthcare",
       "ticker": "BMY"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Citigroup",
       "position": {
         "x": -36.879891,
         "y": -12.550568,
         "z": -4.640938
       },
+      "role": "normal",
       "sector": "finance",
       "ticker": "C"
     },
     {
       "cap_tier": "large",
+      "degree": 6,
       "name": "Caterpillar",
       "position": {
         "x": -14.768724,
         "y": 3.150044,
         "z": 31.211275
       },
+      "role": "hub",
       "sector": "industrials",
       "ticker": "CAT"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Crown Castle",
       "position": {
         "x": 20.249663,
         "y": 11.475743,
         "z": -20.543918
       },
+      "role": "normal",
       "sector": "real_estate",
       "ticker": "CCI"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "Charter Communications",
       "position": {
         "x": 10.80512,
         "y": 6.904027,
         "z": -39.021609
       },
+      "role": "peripheral",
       "sector": "communications",
       "ticker": "CHTR"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Cigna",
       "position": {
         "x": 20.64451,
         "y": -9.477643,
         "z": -23.43807
       },
+      "role": "bridge",
       "sector": "healthcare",
       "ticker": "CI"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Colgate-Palmolive",
       "position": {
         "x": 6.541448,
         "y": 38.641885,
         "z": -12.796999
       },
+      "role": "normal",
       "sector": "consumer",
       "ticker": "CL"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Comcast",
       "position": {
         "x": 13.626119,
         "y": 26.382378,
         "z": -28.258767
       },
+      "role": "bridge",
       "sector": "communications",
       "ticker": "CMCSA"
     },
     {
       "cap_tier": "mid",
+      "degree": 6,
       "name": "Capital One",
       "position": {
         "x": -37.255207,
         "y": -6.335016,
         "z": -10.905587
       },
+      "role": "hub",
       "sector": "finance",
       "ticker": "COF"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "ConocoPhillips",
       "position": {
         "x": 38.215297,
         "y": -26.598785,
         "z": 1.458559
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "COP"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Costco",
       "position": {
         "x": 38.473324,
         "y": -1.564365,
         "z": -11.870987
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "COST"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Salesforce",
       "position": {
         "x": -2.208289,
         "y": -39.228607,
         "z": -26.888903
       },
+      "role": "normal",
       "sector": "technology",
       "ticker": "CRM"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Cisco Systems",
       "position": {
         "x": -7.811881,
         "y": -36.644068,
         "z": 11.427582
       },
+      "role": "peripheral",
       "sector": "technology",
       "ticker": "CSCO"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "CVS Health",
       "position": {
         "x": 15.973424,
         "y": -12.128697,
         "z": 33.829476
       },
+      "role": "normal",
       "sector": "healthcare",
       "ticker": "CVS"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Chevron",
       "position": {
         "x": 38.787617,
         "y": -23.855983,
         "z": -10.569314
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "CVX"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "Dominion Energy",
       "position": {
         "x": 26.832608,
         "y": 22.399161,
         "z": 4.82472
       },
+      "role": "peripheral",
       "sector": "utilities",
       "ticker": "D"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Deere & Company",
       "position": {
         "x": 5.267565,
         "y": 0.786319,
         "z": 33.308133
       },
+      "role": "peripheral",
       "sector": "industrials",
       "ticker": "DE"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Dollar General",
       "position": {
         "x": -12.400264,
         "y": 9.759981,
         "z": -36.054265
       },
+      "role": "bridge",
       "sector": "consumer",
       "ticker": "DG"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Danaher",
       "position": {
         "x": -23.999769,
         "y": 8.321041,
         "z": -30.532981
       },
+      "role": "normal",
       "sector": "healthcare",
       "ticker": "DHR"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Walt Disney",
       "position": {
         "x": -30.104375,
         "y": 16.455071,
         "z": -18.850607
       },
+      "role": "bridge",
       "sector": "consumer",
       "ticker": "DIS"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Dow",
       "position": {
         "x": 28.838582,
         "y": -32.279493,
         "z": 16.766093
       },
+      "role": "bridge",
       "sector": "materials",
       "ticker": "DOW"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Duke Energy",
       "position": {
         "x": 35.779547,
         "y": 21.390887,
         "z": 7.297211
       },
+      "role": "peripheral",
       "sector": "utilities",
       "ticker": "DUK"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Devon Energy",
       "position": {
         "x": 31.279335,
         "y": -33.627042,
         "z": -8.247609
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "DVN"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "Electronic Arts",
       "position": {
         "x": 1.256576,
         "y": -39.024297,
         "z": 16.691584
       },
+      "role": "peripheral",
       "sector": "communications",
       "ticker": "EA"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Ecolab",
       "position": {
         "x": -15.445968,
         "y": 34.440934,
         "z": 6.133951
       },
+      "role": "normal",
       "sector": "materials",
       "ticker": "ECL"
     },
     {
       "cap_tier": "mid",
+      "degree": 5,
       "name": "EOG Resources",
       "position": {
         "x": 36.816877,
         "y": -27.927894,
         "z": -3.454435
       },
+      "role": "hub",
       "sector": "energy",
       "ticker": "EOG"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Equinix",
       "position": {
         "x": 23.913555,
         "y": 1.915949,
         "z": -29.377131
       },
+      "role": "peripheral",
       "sector": "real_estate",
       "ticker": "EQIX"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Exelon",
       "position": {
         "x": 36.814193,
         "y": 22.642595,
         "z": -8.898636
       },
+      "role": "bridge",
       "sector": "utilities",
       "ticker": "EXC"
     },
     {
       "cap_tier": "mid",
+      "degree": 4,
       "name": "Freeport-McMoRan",
       "position": {
         "x": -29.323487,
         "y": -10.114467,
         "z": 23.48304
       },
+      "role": "normal",
       "sector": "materials",
       "ticker": "FCX"
     },
     {
       "cap_tier": "large",
+      "degree": 5,
       "name": "GE Aerospace",
       "position": {
         "x": -33.261061,
         "y": 18.380393,
         "z": 1.026247
       },
+      "role": "hub",
       "sector": "industrials",
       "ticker": "GE"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Gilead Sciences",
       "position": {
         "x": 2.664955,
         "y": 12.213958,
         "z": 30.116232
       },
+      "role": "normal",
       "sector": "healthcare",
       "ticker": "GILD"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "General Mills",
       "position": {
         "x": 23.351777,
         "y": 15.337753,
         "z": -30.438047
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "GIS"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Alphabet",
       "position": {
         "x": -33.573677,
         "y": 7.228807,
         "z": 22.076523
       },
+      "role": "peripheral",
       "sector": "technology",
       "ticker": "GOOGL"
     },
     {
       "cap_tier": "large",
+      "degree": 5,
       "name": "Goldman Sachs",
       "position": {
         "x": -35.882578,
         "y": -11.086212,
         "z": 8.601642
       },
+      "role": "hub",
       "sector": "finance",
       "ticker": "GS"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Halliburton",
       "position": {
         "x": 16.559772,
         "y": -34.122122,
         "z": 20.901285
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "HAL"
     },
     {
       "cap_tier": "large",
+      "degree": 7,
       "name": "Home Depot",
       "position": {
         "x": -21.716441,
         "y": 25.582751,
         "z": -9.064791
       },
+      "role": "hub",
       "sector": "consumer",
       "ticker": "HD"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Honeywell",
       "position": {
         "x": -29.773847,
         "y": 21.572862,
         "z": 9.550598
       },
+      "role": "peripheral",
       "sector": "industrials",
       "ticker": "HON"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "IBM",
       "position": {
         "x": -18.542699,
         "y": -32.950911,
         "z": -22.005325
       },
+      "role": "peripheral",
       "sector": "technology",
       "ticker": "IBM"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Intel",
       "position": {
         "x": -12.199459,
         "y": -20.731261,
         "z": 33.891898
       },
+      "role": "normal",
       "sector": "technology",
       "ticker": "INTC"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Intuitive Surgical",
       "position": {
         "x": -23.207715,
         "y": -0.245613,
         "z": -29.971419
       },
+      "role": "peripheral",
       "sector": "healthcare",
       "ticker": "ISRG"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Johnson & Johnson",
       "position": {
         "x": 24.102826,
         "y": 31.338634,
         "z": -7.225266
       },
+      "role": "peripheral",
       "sector": "healthcare",
       "ticker": "JNJ"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "JPMorgan Chase",
       "position": {
         "x": -34.58218,
         "y": 2.109908,
         "z": -3.233175
       },
+      "role": "peripheral",
       "sector": "finance",
       "ticker": "JPM"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Kinder Morgan",
       "position": {
         "x": 35.586785,
         "y": -9.029951,
         "z": 16.890231
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "KMI"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Coca-Cola",
       "position": {
         "x": 33.870904,
         "y": 16.114269,
         "z": -20.793827
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "KO"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Linde",
       "position": {
         "x": 16.126169,
         "y": 7.867751,
         "z": 38.807078
       },
+      "role": "peripheral",
       "sector": "materials",
       "ticker": "LIN"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Eli Lilly",
       "position": {
         "x": 1.331149,
         "y": 33.239785,
         "z": 21.895596
       },
+      "role": "peripheral",
       "sector": "healthcare",
       "ticker": "LLY"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Lockheed Martin",
       "position": {
         "x": 16.770053,
         "y": -8.720329,
         "z": -36.222494
       },
+      "role": "peripheral",
       "sector": "industrials",
       "ticker": "LMT"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Lowe's",
       "position": {
         "x": -17.065213,
         "y": 29.639416,
         "z": -8.067567
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "LOW"
     },
     {
       "cap_tier": "large",
+      "degree": 3,
       "name": "Mastercard",
       "position": {
         "x": -4.044701,
         "y": -18.020978,
         "z": -38.029207
       },
+      "role": "bridge",
       "sector": "finance",
       "ticker": "MA"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "McDonald's",
       "position": {
         "x": 13.595864,
         "y": 19.993104,
         "z": -32.1532
       },
+      "role": "bridge",
       "sector": "consumer",
       "ticker": "MCD"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Medtronic",
       "position": {
         "x": 0.61082,
         "y": 21.306784,
         "z": 32.849949
       },
+      "role": "peripheral",
       "sector": "healthcare",
       "ticker": "MDT"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "MetLife",
       "position": {
         "x": -24.321441,
         "y": -9.117248,
         "z": -15.453704
       },
+      "role": "bridge",
       "sector": "finance",
       "ticker": "MET"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Meta Platforms",
       "position": {
         "x": -31.055229,
         "y": -28.027495,
         "z": 2.109209
       },
+      "role": "normal",
       "sector": "technology",
       "ticker": "META"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "3M",
       "position": {
         "x": -24.15285,
         "y": 28.178691,
         "z": -1.302646
       },
+      "role": "peripheral",
       "sector": "industrials",
       "ticker": "MMM"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Marathon Petroleum",
       "position": {
         "x": 19.651306,
         "y": -40.472678,
         "z": 1.596885
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "MPC"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Merck",
       "position": {
         "x": 9.101524,
         "y": 34.262459,
         "z": -4.401518
       },
+      "role": "normal",
       "sector": "healthcare",
       "ticker": "MRK"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Morgan Stanley",
       "position": {
         "x": -35.881559,
         "y": -17.135046,
         "z": 0.273218
       },
+      "role": "normal",
       "sector": "finance",
       "ticker": "MS"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Microsoft",
       "position": {
         "x": -18.076376,
         "y": -38.056661,
         "z": -14.822719
       },
+      "role": "normal",
       "sector": "technology",
       "ticker": "MSFT"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "NextEra Energy",
       "position": {
         "x": 22.287203,
         "y": 21.160335,
         "z": 27.428748
       },
+      "role": "peripheral",
       "sector": "utilities",
       "ticker": "NEE"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Newmont",
       "position": {
         "x": -17.960204,
         "y": -2.859097,
         "z": 33.528584
       },
+      "role": "normal",
       "sector": "materials",
       "ticker": "NEM"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Netflix",
       "position": {
         "x": 17.647011,
         "y": -20.456838,
         "z": -31.04906
       },
+      "role": "peripheral",
       "sector": "communications",
       "ticker": "NFLX"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Nike",
       "position": {
         "x": -12.483775,
         "y": -5.307427,
         "z": -36.76073
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "NKE"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "Nucor",
       "position": {
         "x": -19.365997,
         "y": -11.797966,
         "z": 23.546726
       },
+      "role": "peripheral",
       "sector": "materials",
       "ticker": "NUE"
     },
     {
       "cap_tier": "large",
+      "degree": 3,
       "name": "Nvidia",
       "position": {
         "x": -24.169169,
         "y": -31.435086,
         "z": 14.410539
       },
+      "role": "normal",
       "sector": "technology",
       "ticker": "NVDA"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Realty Income",
       "position": {
         "x": 14.957638,
         "y": 35.922351,
         "z": 13.250182
       },
+      "role": "normal",
       "sector": "real_estate",
       "ticker": "O"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "ONEOK",
       "position": {
         "x": 38.635305,
         "y": -18.729154,
         "z": 10.454621
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "OKE"
     },
     {
       "cap_tier": "large",
+      "degree": 3,
       "name": "Oracle",
       "position": {
         "x": -14.92331,
         "y": -42.120593,
         "z": -3.85811
       },
+      "role": "normal",
       "sector": "technology",
       "ticker": "ORCL"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Occidental Petroleum",
       "position": {
         "x": 34.515181,
         "y": -32.701471,
         "z": 2.508325
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "OXY"
     },
     {
       "cap_tier": "large",
+      "degree": 3,
       "name": "PepsiCo",
       "position": {
         "x": 20.520685,
         "y": 35.164894,
         "z": -0.870712
       },
+      "role": "bridge",
       "sector": "consumer",
       "ticker": "PEP"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Pfizer",
       "position": {
         "x": -0.400904,
         "y": 12.281423,
         "z": -31.997515
       },
+      "role": "peripheral",
       "sector": "healthcare",
       "ticker": "PFE"
     },
     {
       "cap_tier": "large",
+      "degree": 4,
       "name": "Procter & Gamble",
       "position": {
         "x": 0.806294,
         "y": 42.287484,
         "z": -2.128624
       },
+      "role": "bridge",
       "sector": "consumer",
       "ticker": "PG"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Prologis",
       "position": {
         "x": -16.37725,
         "y": 23.925947,
         "z": 17.11659
       },
+      "role": "normal",
       "sector": "real_estate",
       "ticker": "PLD"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "PNC Financial Services",
       "position": {
         "x": -33.568746,
         "y": 4.219331,
         "z": -15.498148
       },
+      "role": "peripheral",
       "sector": "finance",
       "ticker": "PNC"
     },
     {
       "cap_tier": "small",
+      "degree": 3,
       "name": "Public Storage",
       "position": {
         "x": -8.372453,
         "y": 32.400879,
         "z": 13.095513
       },
+      "role": "normal",
       "sector": "real_estate",
       "ticker": "PSA"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Phillips 66",
       "position": {
         "x": 26.586161,
         "y": -35.092261,
         "z": 6.926327
       },
+      "role": "peripheral",
       "sector": "energy",
       "ticker": "PSX"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Qualcomm",
       "position": {
         "x": -10.62119,
         "y": -13.177627,
         "z": 38.576466
       },
+      "role": "peripheral",
       "sector": "technology",
       "ticker": "QCOM"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "Ross Stores",
       "position": {
         "x": -25.568385,
         "y": 21.088518,
         "z": 24.193064
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "ROST"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "RTX",
       "position": {
         "x": -14.357495,
         "y": 37.582523,
         "z": -5.047065
       },
+      "role": "normal",
       "sector": "industrials",
       "ticker": "RTX"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Starbucks",
       "position": {
         "x": -0.513823,
         "y": -20.480735,
         "z": -11.830116
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "SBUX"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Charles Schwab",
       "position": {
         "x": -14.368079,
         "y": -22.852372,
         "z": -31.824863
       },
+      "role": "peripheral",
       "sector": "finance",
       "ticker": "SCHW"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Sherwin-Williams",
       "position": {
         "x": -20.044974,
         "y": 30.519992,
         "z": 9.475644
       },
+      "role": "normal",
       "sector": "materials",
       "ticker": "SHW"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "SLB",
       "position": {
         "x": 2.077305,
         "y": -21.125143,
         "z": 26.935654
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "SLB"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Southern Company",
       "position": {
         "x": 34.003564,
         "y": 16.051436,
         "z": 17.464344
       },
+      "role": "normal",
       "sector": "utilities",
       "ticker": "SO"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "Simon Property Group",
       "position": {
         "x": -16.851324,
         "y": 27.791711,
         "z": -18.079702
       },
+      "role": "peripheral",
       "sector": "real_estate",
       "ticker": "SPG"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Sempra",
       "position": {
         "x": 27.452639,
         "y": 8.952594,
         "z": 24.35482
       },
+      "role": "normal",
       "sector": "utilities",
       "ticker": "SRE"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "AT&T",
       "position": {
         "x": 43.149603,
         "y": 2.204,
         "z": 4.530546
       },
+      "role": "normal",
       "sector": "communications",
       "ticker": "T"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Target",
       "position": {
         "x": -11.051437,
         "y": 20.031362,
         "z": 32.94599
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "TGT"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "TJX Companies",
       "position": {
         "x": -17.134568,
         "y": 27.449859,
         "z": -26.663348
       },
+      "role": "normal",
       "sector": "consumer",
       "ticker": "TJX"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Thermo Fisher Scientific",
       "position": {
         "x": -25.092138,
         "y": -12.229795,
         "z": -30.616317
       },
+      "role": "normal",
       "sector": "healthcare",
       "ticker": "TMO"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "T-Mobile US",
       "position": {
         "x": 41.118728,
         "y": 2.278671,
         "z": -18.479694
       },
+      "role": "peripheral",
       "sector": "communications",
       "ticker": "TMUS"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "Tesla",
       "position": {
         "x": -27.998528,
         "y": -20.35333,
         "z": 23.877456
       },
+      "role": "peripheral",
       "sector": "technology",
       "ticker": "TSLA"
     },
     {
       "cap_tier": "small",
+      "degree": 2,
       "name": "Take-Two Interactive",
       "position": {
         "x": -9.150181,
         "y": -39.316615,
         "z": -14.291041
       },
+      "role": "normal",
       "sector": "communications",
       "ticker": "TTWO"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Texas Instruments",
       "position": {
         "x": -3.598169,
         "y": 3.372445,
         "z": 39.814247
       },
+      "role": "normal",
       "sector": "technology",
       "ticker": "TXN"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "UnitedHealth Group",
       "position": {
         "x": 2.30283,
         "y": -35.81734,
         "z": -0.412504
       },
+      "role": "peripheral",
       "sector": "healthcare",
       "ticker": "UNH"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Union Pacific",
       "position": {
         "x": -0.408819,
         "y": 34.530292,
         "z": -16.716778
       },
+      "role": "normal",
       "sector": "industrials",
       "ticker": "UNP"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "United Parcel Service",
       "position": {
         "x": -23.609581,
         "y": 11.507021,
         "z": 26.862165
       },
+      "role": "peripheral",
       "sector": "industrials",
       "ticker": "UPS"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "US Bancorp",
       "position": {
         "x": -36.110893,
         "y": 6.878472,
         "z": -12.269447
       },
+      "role": "normal",
       "sector": "finance",
       "ticker": "USB"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Visa",
       "position": {
         "x": 2.671814,
         "y": -20.086417,
         "z": -32.633016
       },
+      "role": "normal",
       "sector": "finance",
       "ticker": "V"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Valero Energy",
       "position": {
         "x": 23.663583,
         "y": -40.044244,
         "z": -3.905741
       },
+      "role": "normal",
       "sector": "energy",
       "ticker": "VLO"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Verizon",
       "position": {
         "x": 42.575377,
         "y": 9.016406,
         "z": 4.201962
       },
+      "role": "bridge",
       "sector": "communications",
       "ticker": "VZ"
     },
     {
       "cap_tier": "mid",
+      "degree": 3,
       "name": "Welltower",
       "position": {
         "x": 21.10396,
         "y": 15.819591,
         "z": 30.561983
       },
+      "role": "bridge",
       "sector": "real_estate",
       "ticker": "WELL"
     },
     {
       "cap_tier": "mid",
+      "degree": 2,
       "name": "Wells Fargo",
       "position": {
         "x": -24.672438,
         "y": -16.872329,
         "z": -15.665661
       },
+      "role": "normal",
       "sector": "finance",
       "ticker": "WFC"
     },
     {
       "cap_tier": "mid",
+      "degree": 1,
       "name": "Williams Companies",
       "position": {
         "x": 29.386561,
         "y": -11.193207,
         "z": 25.494176
       },
+      "role": "peripheral",
       "sector": "energy",
       "ticker": "WMB"
     },
     {
       "cap_tier": "large",
+      "degree": 2,
       "name": "Walmart",
       "position": {
         "x": 34.056838,
         "y": 10.900436,
         "z": -6.980696
       },
+      "role": "bridge",
       "sector": "consumer",
       "ticker": "WMT"
     },
     {
       "cap_tier": "small",
+      "degree": 4,
       "name": "Xcel Energy",
       "position": {
         "x": 18.983446,
         "y": 28.05736,
         "z": 22.020397
       },
+      "role": "normal",
       "sector": "utilities",
       "ticker": "XEL"
     },
     {
       "cap_tier": "large",
+      "degree": 1,
       "name": "ExxonMobil",
       "position": {
         "x": 34.54575,
         "y": -27.255064,
         "z": -14.911406
       },
+      "role": "peripheral",
       "sector": "energy",
       "ticker": "XOM"
     },
     {
       "cap_tier": "small",
+      "degree": 1,
       "name": "Yum! Brands",
       "position": {
         "x": 2.874305,
         "y": 28.910312,
         "z": -30.263947
       },
+      "role": "peripheral",
       "sector": "consumer",
       "ticker": "YUM"
     }

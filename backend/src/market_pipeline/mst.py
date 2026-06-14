@@ -15,10 +15,20 @@ RNG-free and deterministic: same distance matrix => same edges.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 import pandas as pd
 from scipy.sparse.csgraph import connected_components, minimum_spanning_tree
+
+# Per-node structural role within the MST.
+NodeRole = Literal["hub", "bridge", "peripheral", "normal"]
+
+# A node with this many MST links or more is a structural hub.
+HUB_MIN_DEGREE = 5
+# Bridge nodes are incident to the weakest links holding the tree
+# together — edges in the top decile by length (lowest correlation).
+BRIDGE_TOP_FRACTION = 0.10
 
 
 @dataclass
@@ -115,3 +125,49 @@ def extract_mst(distance: pd.DataFrame) -> tuple[list[MSTEdge], MSTDiagnostics]:
         hub_degree=degree[hub],
     )
     return edges, diagnostics
+
+
+@dataclass
+class NodeStructure:
+    """A single node's role within the MST."""
+
+    degree: int
+    role: NodeRole
+
+
+def classify_nodes(edges: list[MSTEdge], tickers: list[str]) -> dict[str, NodeStructure]:
+    """Assign each ticker a structural role from the MST edge list.
+
+    Precedence (a node gets the first label that applies):
+      hub        — degree >= HUB_MIN_DEGREE (a connector)
+      peripheral — degree == 1 (a leaf hanging off the tree)
+      bridge     — incident to a top-decile-longest edge (a weak link
+                   tenuously joining a cluster to the rest), degree 2..4
+      normal     — everything else
+
+    Pure and deterministic. Computed in the backend so "what is a hub /
+    bridge" has one definition; the frontend only renders the result.
+    """
+    degree = dict.fromkeys(tickers, 0)
+    for e in edges:
+        degree[e.a] += 1
+        degree[e.b] += 1
+
+    # Bridge edges: the longest BRIDGE_TOP_FRACTION of edges by weight.
+    n_bridge = max(1, round(len(edges) * BRIDGE_TOP_FRACTION))
+    longest = sorted(edges, key=lambda e: e.weight, reverse=True)[:n_bridge]
+    bridge_nodes = {t for e in longest for t in (e.a, e.b)}
+
+    result: dict[str, NodeStructure] = {}
+    for ticker in tickers:
+        d = degree[ticker]
+        if d >= HUB_MIN_DEGREE:
+            role: NodeRole = "hub"
+        elif d == 1:
+            role = "peripheral"
+        elif ticker in bridge_nodes:
+            role = "bridge"
+        else:
+            role = "normal"
+        result[ticker] = NodeStructure(degree=d, role=role)
+    return result

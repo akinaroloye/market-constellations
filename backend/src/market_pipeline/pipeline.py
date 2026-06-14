@@ -17,7 +17,7 @@ from market_pipeline.datasources.base import DataSource
 from market_pipeline.distance import mantegna_distance
 from market_pipeline.embedding import EmbeddingDiagnostics, embed_distances
 from market_pipeline.ingestion import IngestionReport, build_price_panel
-from market_pipeline.mst import MSTDiagnostics, extract_mst
+from market_pipeline.mst import MSTDiagnostics, classify_nodes, extract_mst
 from market_pipeline.returns import ReturnsSummary, compute_log_returns, summarize_returns
 from market_pipeline.snapshot import SnapshotResult, build_snapshot, write_snapshot
 from market_pipeline.universe import describe_universe, load_universe
@@ -92,6 +92,7 @@ def run_pipeline(config: PipelineConfig, source: CachingDataSource | None = None
         target_rms_radius=config.target_rms_radius,
     )
     edges, mst_diagnostics = extract_mst(distance)
+    node_structure = classify_nodes(edges, list(positions.index))
 
     included = [s for s in stocks if s.ticker in set(positions.index)]
     artifact = build_snapshot(
@@ -103,6 +104,7 @@ def run_pipeline(config: PipelineConfig, source: CachingDataSource | None = None
         correlation_summary=correlation_summary,
         embedding_diagnostics=embedding_diagnostics,
         edges=edges,
+        node_structure=node_structure,
     )
     result = write_snapshot(artifact, config.artifacts_dir)
 

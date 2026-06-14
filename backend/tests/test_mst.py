@@ -5,7 +5,7 @@ import pytest
 
 from market_pipeline.correlation import ledoit_wolf_correlation
 from market_pipeline.distance import mantegna_distance
-from market_pipeline.mst import extract_mst
+from market_pipeline.mst import MSTEdge, classify_nodes, extract_mst
 
 
 def _distance(matrix: list[list[float]], labels: list[str]) -> pd.DataFrame:
@@ -121,3 +121,54 @@ class TestDiagnosticsDescribe:
         assert "edges over" in text
         assert "hub" in text
         assert "bridge" in text
+
+
+class TestClassifyNodes:
+    def test_degree_counts_incident_edges(self):
+        # Star graph: HUB connects to L1..L4 (degree 4); leaves degree 1.
+        edges = [MSTEdge("HUB", f"L{i}", 1.0) for i in range(1, 5)]
+        s = classify_nodes(edges, ["HUB", "L1", "L2", "L3", "L4"])
+        assert s["HUB"].degree == 4
+        assert all(s[f"L{i}"].degree == 1 for i in range(1, 5))
+
+    def test_hub_role_at_threshold(self):
+        # Degree 5 -> hub; degree 4 -> not hub (but a leaf-rich star).
+        edges = [MSTEdge("HUB", f"L{i}", 1.0) for i in range(1, 6)]
+        s = classify_nodes(edges, ["HUB", *[f"L{i}" for i in range(1, 6)]])
+        assert s["HUB"].role == "hub"
+        assert s["HUB"].degree == 5
+
+    def test_leaf_is_peripheral(self):
+        edges = [MSTEdge("HUB", f"L{i}", 1.0) for i in range(1, 6)]
+        s = classify_nodes(edges, ["HUB", *[f"L{i}" for i in range(1, 6)]])
+        assert s["L1"].role == "peripheral"
+
+    def test_bridge_node_incident_to_longest_edge(self):
+        # A line A-B-C-D-E-F-G with one very long edge D-E. Interior nodes
+        # have degree 2; D and E are incident to the longest edge → bridge.
+        labels = ["A", "B", "C", "D", "E", "F", "G"]
+        weights = [1.0, 1.0, 1.0, 9.0, 1.0, 1.0]  # D-E is the long bridge
+        edges = [MSTEdge(labels[i], labels[i + 1], weights[i]) for i in range(6)]
+        s = classify_nodes(edges, labels)
+        assert s["D"].role == "bridge"
+        assert s["E"].role == "bridge"
+        # An interior node not on the long edge stays normal.
+        assert s["B"].role == "normal"
+        # Endpoints are leaves.
+        assert s["A"].role == "peripheral"
+
+    def test_every_ticker_classified(self, block_returns):
+        corr, _ = ledoit_wolf_correlation(block_returns)
+        edges, _ = extract_mst(mantegna_distance(corr))
+        tickers = list(corr.index)
+        s = classify_nodes(edges, tickers)
+        assert set(s) == set(tickers)
+        for st in s.values():
+            assert st.role in {"hub", "bridge", "peripheral", "normal"}
+            assert st.degree >= 0
+
+    def test_degree_sum_equals_twice_edges(self, block_returns):
+        corr, _ = ledoit_wolf_correlation(block_returns)
+        edges, _ = extract_mst(mantegna_distance(corr))
+        s = classify_nodes(edges, list(corr.index))
+        assert sum(st.degree for st in s.values()) == 2 * len(edges)

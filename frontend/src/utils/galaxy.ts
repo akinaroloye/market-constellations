@@ -19,6 +19,8 @@ export function buildGalaxyStars(snapshot: Snapshot): GalaxyStar[] {
     color: SECTOR_COLORS[star.sector],
     radius: MARKET_CAP_RADII[star.cap_tier],
     phaseOffset: computePhaseOffset(index),
+    degree: star.degree,
+    role: star.role,
   }))
 }
 

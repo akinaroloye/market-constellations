@@ -15,9 +15,9 @@ function validRaw() {
     },
     stars: [
       { ticker: 'AAA', name: 'Alpha', sector: 'technology', cap_tier: 'large',
-        position: { x: 1, y: 2, z: 3 } },
+        position: { x: 1, y: 2, z: 3 }, degree: 1, role: 'peripheral' },
       { ticker: 'BBB', name: 'Beta', sector: 'real_estate', cap_tier: 'mid',
-        position: { x: -1, y: 0, z: 4 } },
+        position: { x: -1, y: 0, z: 4 }, degree: 1, role: 'peripheral' },
     ],
     edges: [{ a: 'AAA', b: 'BBB', weight: 0.9 }],
   }
@@ -81,6 +81,19 @@ describe('validateSnapshot', () => {
     const raw = validRaw()
     raw.edges[0].b = 'ZZZ'
     expect(() => validateSnapshot(raw)).toThrow(/unknown ticker/)
+  })
+
+  it('rejects an invalid node role', () => {
+    const raw = validRaw()
+    raw.stars[0].role = 'megahub'
+    expect(() => validateSnapshot(raw)).toThrow(/invalid role/)
+  })
+
+  it('rejects a non-finite degree', () => {
+    const raw = validRaw()
+    // @ts-expect-error deliberately corrupting
+    raw.stars[0].degree = 'lots'
+    expect(() => validateSnapshot(raw)).toThrow(/degree/)
   })
 })
 
