@@ -55,8 +55,15 @@ def kruskal_stress_1(distances: np.ndarray, positions: np.ndarray) -> float:
     return float(np.sqrt(np.sum((target - embedded) ** 2) / np.sum(target**2)))
 
 
-def canonical_orientation(positions: np.ndarray, target_rms_radius: float) -> np.ndarray:
-    """Remove SMACOF's rotational/reflective ambiguity deterministically."""
+def canonical_orientation(
+    positions: np.ndarray, target_rms_radius: float | None
+) -> np.ndarray:
+    """Remove SMACOF's rotational/reflective ambiguity deterministically.
+
+    If target_rms_radius is None the layout is oriented but NOT rescaled —
+    the temporal pipeline needs absolute scale preserved so market
+    contraction/expansion stays visible across a series.
+    """
     centered = positions - positions.mean(axis=0)
 
     # Principal axes via SVD; columns of vt.T are the new basis.
@@ -70,11 +77,56 @@ def canonical_orientation(positions: np.ndarray, target_rms_radius: float) -> np
         if rotated[extreme, axis] < 0:
             rotated[:, axis] = -rotated[:, axis]
 
+    if target_rms_radius is None:
+        return rotated
+
     rms = float(np.sqrt(np.mean(np.sum(rotated**2, axis=1))))
     if rms == 0.0:
         raise ValueError("degenerate embedding: all points coincide")
 
     return rotated * (target_rms_radius / rms)
+
+
+def embed_raw(
+    distance: pd.DataFrame,
+    dimensions: int = 3,
+    seed: int = 42,
+    n_init: int = 8,
+    init: np.ndarray | None = None,
+) -> tuple[np.ndarray, float, int]:
+    """Distance matrix -> centered SMACOF positions with ABSOLUTE scale.
+
+    No canonical orientation, no rescaling. This is the temporal
+    pipeline's entry point: it aligns frames itself (Procrustes) and
+    preserves absolute scale so contraction is visible.
+
+    `init` warm-starts SMACOF from a prior solution (the previous window's
+    positions). This is essential for temporal continuity: without it,
+    similar consecutive windows can settle in different local minima and
+    the replay jitters. With it, each frame is a small perturbation of the
+    last. Returns (positions, stress_1, n_iterations).
+    """
+    matrix = distance.to_numpy()
+    if matrix.shape[0] < dimensions + 1:
+        raise ValueError(
+            f"need at least {dimensions + 1} points for a {dimensions}D embedding, "
+            f"got {matrix.shape[0]}"
+        )
+
+    # A provided init means a single deterministic run from that seed layout;
+    # otherwise best-of-n_init from random starts.
+    positions, _, n_iter = smacof(
+        matrix,
+        metric=True,
+        n_components=dimensions,
+        init=init,
+        n_init=1 if init is not None else n_init,
+        random_state=seed,
+        normalized_stress=False,
+        return_n_iter=True,
+    )
+    positions = positions - positions.mean(axis=0)
+    return positions, kruskal_stress_1(matrix, positions), int(n_iter)
 
 
 def embed_distances(
@@ -89,34 +141,16 @@ def embed_distances(
     Runs SMACOF n_init times from seeded random starts and keeps the
     lowest-stress solution. Fixed seed + fixed input = identical output.
     """
-    matrix = distance.to_numpy()
-    if matrix.shape[0] < dimensions + 1:
-        raise ValueError(
-            f"need at least {dimensions + 1} points for a {dimensions}D embedding, "
-            f"got {matrix.shape[0]}"
-        )
-
-    positions, _, n_iter = smacof(
-        matrix,
-        metric=True,
-        n_components=dimensions,
-        init=None,
-        n_init=n_init,
-        random_state=seed,
-        normalized_stress=False,
-        return_n_iter=True,
-    )
-
+    positions, stress_1, n_iter = embed_raw(distance, dimensions, seed, n_init)
     oriented = canonical_orientation(positions, target_rms_radius)
 
     diagnostics = EmbeddingDiagnostics(
-        n_points=matrix.shape[0],
+        n_points=positions.shape[0],
         dimensions=dimensions,
-        # Stress is scale-invariant in stress-1 form only if recomputed
-        # against the oriented (rescaled) layout's own scale; report it
-        # on the raw SMACOF solution, which is the fit that was optimized.
-        stress_1=kruskal_stress_1(matrix, positions),
-        n_iterations=int(n_iter),
+        # Stress is reported on the raw SMACOF solution, the fit that was
+        # optimized (orientation/scale are isometries and do not change it).
+        stress_1=stress_1,
+        n_iterations=n_iter,
         rms_radius=target_rms_radius,
     )
 

@@ -5,6 +5,7 @@ tsconfig.tsbuildinfo
 .env
 .env.local
 
-# Generated from the backend canonical artifact by scripts/sync-artifact.mjs.
-# The backend artifact is the single source of truth; this copy is a build product.
+# Generated from the backend canonical artifacts by scripts/sync-artifact.mjs.
+# The backend artifacts are the single source of truth; these are build products.
 src/data/snapshot.generated.json
+src/data/series.generated.json

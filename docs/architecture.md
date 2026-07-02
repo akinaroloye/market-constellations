@@ -42,7 +42,45 @@ Every stage returns a diagnostic report (ingestion exclusions by name, returns s
 
 ---
 
-# Part II — Frontend (Phase 1 + 2B)
+# Part I·b — Temporal engine (Phase 2C)
+
+The single snapshot generalises to a **rolling series**: a 90-day window stepped **weekly** across 2019→present (~389 frames). Each frame reuses the entire per-window pipeline above; the new work is making the sequence *animatable*.
+
+```
+for each weekly window-end:
+    slice trailing 90 trading days  →  returns → LW corr → Mantegna distance
+    embed_raw (SMACOF, warm-started from previous frame)   ← temporal continuity
+    MST + node roles
+        │
+        ▼
+ anchor frame 0 (canonical orientation, absolute scale)
+ chain orthogonal Procrustes: align each frame to the previous ALIGNED frame
+ apply ONE global scale to all frames   ← contraction stays visible
+        │
+        ▼
+ series artifact (schema 2c.1): universe (once) + frames[] + bookmarks
+```
+
+Two decisions make the motion meaningful rather than chaotic:
+
+- **Orthogonal Procrustes alignment** (rotation + reflection via SVD, **no scale**) chained frame-to-frame. Independent MDS embeddings are arbitrary up to rotation/reflection; without alignment the galaxy spins randomly and motion means nothing. Scale is deliberately *not* solved for, so genuine contraction (correlations→1 in a crisis) remains visible.
+- **Warm-started embedding**: each window's SMACOF is initialised from the previous window's solution. Similar consecutive windows otherwise settle in different local minima and jitter. Warm-starting dropped the mean frame-to-frame alignment residual from **0.54 (chaotic) to 0.07 (smooth)** — calm weeks barely move; only real structural shifts (the COVID crash) produce large motion.
+
+Membership is held constant (tickers with continuous history over the range; others excluded and reported — e.g. DOW spun off 2019, LIN history starts mid-range). Bookmarks (seeded with COVID-2020) are pure data — adding 2008/SVB needs no code change. Same cache + config ⇒ byte-identical series.
+
+---
+
+# Part II — Frontend (Phase 1 + 2B + 2C replay)
+
+## Replay rendering (Phase 2C)
+
+The frontend loads the series and renders it with **zero per-frame React re-renders**:
+
+- A continuous `playheadRef` (a ref, not state) is advanced inside one `useFrame` **ReplayDriver**, which interpolates the measured layout between the two bracketing frames and composes the Designed↔Measured morph into a single reused `Float32Array`. Stars, edges and camera all read that shared buffer.
+- **Edges** render as one additive `LineSegments`; on a frame crossing it rebuilds the union of the two bracketing frames' MST edges, and each frame fades every edge's alpha by its presence in each frame (`edgeAlpha`) — so relationships fade in and out smoothly, no popping.
+- The **timeline** (draggable scrub, play/pause, speed, bookmarks) updates its thumb imperatively via `requestAnimationFrame` reading the playhead; **live metrics + the selected star's structural role** update in a separate throttled (~8 Hz) DOM component kept *outside* the Canvas subtree. Nothing high-frequency touches React reconciliation.
+
+All the interpolation math (`frameBracket`, `advancePlayhead`, `unionEdges`, `edgeAlpha`, `interpolateSummary`, `bookmarkFrameIndex`) lives in pure, unit-tested functions; the R3F components are thin wrappers over them.
 
 ## Designed ↔ Measured (Phase 2B)
 

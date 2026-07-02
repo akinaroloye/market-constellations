@@ -1,26 +1,26 @@
 import { memo } from 'react'
 import Star from './Star'
-import type { GalaxyStar } from '../../types/market'
+import type { RenderStar } from '../../utils/seriesGalaxy'
 
 interface Props {
-  galaxy: GalaxyStar[]
+  stars: RenderStar[]
   selectedTicker: string | null
   onSelect: (ticker: string) => void
-  morphRef: React.MutableRefObject<number>
+  renderedPositions: Float32Array
 }
 
-function StarField({ galaxy, selectedTicker, onSelect, morphRef }: Props) {
+function StarField({ stars, selectedTicker, onSelect, renderedPositions }: Props) {
   const hasSelection = selectedTicker !== null
   return (
     <>
-      {galaxy.map(star => (
+      {stars.map(star => (
         <Star
           key={star.ticker}
           star={star}
           isSelected={star.ticker === selectedTicker}
           hasSelection={hasSelection}
           onSelect={onSelect}
-          morphRef={morphRef}
+          renderedPositions={renderedPositions}
         />
       ))}
     </>
