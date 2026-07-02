@@ -38,16 +38,15 @@ Open [http://localhost:5173](http://localhost:5173)
 
 | Input | Effect |
 |---|---|
-| Timeline PLAY / scrub / speed | Replay market structure weekly from 2019→present; watch positions, MST edges, hubs and mean-correlation evolve |
+| Timeline PLAY / scrub / speed | Replay market structure weekly from 2019→present; adaptive playback slows through turbulent periods (e.g. the crash) and glides through calm ones |
 | COVID bookmark | Jump the replay instantly to the March-2020 crash |
 | DESIGNED / MEASURED toggle | Morph between the artistic layout and the correlation-derived one |
-| Click star | Select — camera glides in, info overlay appears, local constellation lights up |
-| Drag | Orbit camera |
-| Scroll / pinch | Zoom in / out |
-| `Escape` | Deselect and stay at current position |
-| Click empty space | Deselect |
+| Click star | Focus — camera frames the star **and its whole neighbourhood**; connected companies are named in the panel and gently pulse in the galaxy |
+| Click focused star again / `Escape` / empty space | Return to overview (camera eases back) |
+| Hover star | Pointer cue + subtle lift |
+| Drag | Orbit (never changes selection) · Scroll | Zoom |
 
-Auto-rotation pauses on any interaction and resumes 2 seconds after the last input. Selection and camera state are preserved across a Designed↔Measured toggle and throughout replay.
+The app is always in one of two states — **OVERVIEW** or **FOCUSED**. Entering focus frames the local network and shrinks unrelated stars so the neighbourhood dominates; leaving it eases the camera back to the overview. Auto-rotation runs only in an idle overview — the replay itself is the motion.
 
 ---
 

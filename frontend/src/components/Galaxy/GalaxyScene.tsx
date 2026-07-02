@@ -16,54 +16,90 @@ import type { GalaxyMode } from '../UI/ModeToggle'
 import ReplayTimeline from '../UI/ReplayTimeline'
 import { loadCanonicalSeries } from '../../utils/loadSeries'
 import { buildSeriesGalaxy } from '../../utils/seriesGalaxy'
+import { CLICK_MOVEMENT_THRESHOLD_PX } from '../../utils/interaction'
 
 const CAMERA_POSITION: [number, number, number] = [0, 28, 105]
 const CAMERA_FOV = 65
 const RESUME_DELAY_MS = 2000
 
-interface ListenerProps { onStart: () => void; onEnd: () => void }
-function InteractionListener({ onStart, onEnd }: ListenerProps) {
+// ─── InteractionListener ─────────────────────────────────────────────────────
+// Tracks pointer gestures on the WebGL canvas: classifies drag vs click
+// (so orbiting never changes selection), pauses auto-rotate, and cancels an
+// in-progress overview return the moment the user grabs the camera.
+interface ListenerProps {
+  onStart: () => void
+  onEnd: () => void
+  dragRef: React.MutableRefObject<boolean>
+  returningRef: React.MutableRefObject<boolean>
+}
+
+function InteractionListener({ onStart, onEnd, dragRef, returningRef }: ListenerProps) {
   const { gl } = useThree()
+  const down = useRef({ x: 0, y: 0 })
+
   useEffect(() => {
     const el = gl.domElement
-    el.addEventListener('pointerdown', onStart)
+    const onDown = (e: PointerEvent) => {
+      down.current = { x: e.clientX, y: e.clientY }
+      dragRef.current = false
+      returningRef.current = false // user is taking the camera
+      onStart()
+    }
+    const onMove = (e: PointerEvent) => {
+      if (Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y) > CLICK_MOVEMENT_THRESHOLD_PX) {
+        dragRef.current = true
+      }
+    }
+    // dragRef is intentionally NOT reset on up — click/onPointerMissed read it
+    // during pointerup; it resets on the next pointerdown.
+    el.addEventListener('pointerdown', onDown)
+    el.addEventListener('pointermove', onMove)
     el.addEventListener('pointerup', onEnd)
     el.addEventListener('pointerleave', onEnd)
     return () => {
-      el.removeEventListener('pointerdown', onStart)
+      el.removeEventListener('pointerdown', onDown)
+      el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onEnd)
       el.removeEventListener('pointerleave', onEnd)
     }
-  }, [gl.domElement, onStart, onEnd])
+  }, [gl.domElement, onStart, onEnd, dragRef, returningRef])
+
   return null
 }
 
+// ─── GalaxyScene ─────────────────────────────────────────────────────────────
+
 export default function GalaxyScene() {
-  // The series is the source of truth: load once, derive the render model.
   const series = useMemo(() => loadCanonicalSeries(), [])
   const { stars, designedFlat } = useMemo(() => buildSeriesGalaxy(series), [series])
   const frames = series.frames
   const nStars = stars.length
   const lastFrame = frames.length - 1
 
-  const indexOfTicker = useMemo(
-    () => new Map(stars.map((s) => [s.ticker, s.index])),
-    [stars],
-  )
+  const indexOfTicker = useMemo(() => new Map(stars.map((s) => [s.ticker, s.index])), [stars])
 
-  // Shared, stable render state read every frame by the drivers.
+  // Median per-frame displacement drives adaptive playback.
+  const referenceDisplacement = useMemo(() => {
+    const d = frames.map((f) => f.summary.alignment_error).sort((a, b) => a - b)
+    return d[Math.floor(d.length / 2)] || 0.1
+  }, [frames])
+
+  // Shared, stable render state.
   const renderedPositions = useMemo(() => {
     const buf = new Float32Array(nStars * 3)
-    const last = frames[lastFrame].positions // start on the measured "today"
+    const last = frames[lastFrame].positions
     for (let k = 0; k < nStars; k++) {
       buf[k * 3] = last[k][0]; buf[k * 3 + 1] = last[k][1]; buf[k * 3 + 2] = last[k][2]
     }
     return buf
   }, [nStars, frames, lastFrame])
+  const neighbourFlags = useMemo(() => new Uint8Array(nStars), [nStars])
   const playheadRef = useRef(lastFrame)
-  const morphRef = useRef(1) // measured
+  const morphRef = useRef(1)
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const dragRef = useRef(false)
+  const returningRef = useRef(false)
 
   const [autoRotate, setAutoRotate] = useState(true)
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null)
@@ -77,8 +113,29 @@ export default function GalaxyScene() {
     ? stars.find((s) => s.ticker === selectedTicker) ?? null : null
   const morphTarget = mode === 'measured' ? 1 : 0
 
-  const handleSelect = useCallback((ticker: string) => setSelectedTicker(ticker), [])
-  const handleDeselect = useCallback(() => setSelectedTicker(null), [])
+  const enterOverview = useCallback(() => {
+    setSelectedTicker(null)
+    returningRef.current = true // ease camera back to the overview
+  }, [])
+
+  // Click a star: select it, or toggle back to overview if it's already selected.
+  const handleSelect = useCallback((ticker: string) => {
+    setSelectedTicker((prev) => {
+      if (prev === ticker) {
+        returningRef.current = true
+        return null
+      }
+      returningRef.current = false
+      return ticker
+    })
+  }, [])
+
+  // Empty-space click: overview — but ignore if it was an orbit drag.
+  const handlePointerMissed = useCallback(() => {
+    if (dragRef.current) return
+    enterOverview()
+  }, [enterOverview])
+
   const handleToggleMode = useCallback(
     () => setMode((m) => (m === 'designed' ? 'measured' : 'designed')), [],
   )
@@ -88,13 +145,12 @@ export default function GalaxyScene() {
     setPlaying(false)
   }, [])
   const handleJump = useCallback((frameIndex: number) => {
-    playheadRef.current = frameIndex
+    playheadRef.current = frameIndex // instant, snappy navigation
     setPlaying(false)
   }, [])
   const handlePlayToggle = useCallback(() => {
     setPlaying((p) => {
       const next = !p
-      // Pressing play at the end restarts from the beginning.
       if (next && playheadRef.current >= lastFrame - 1e-3) playheadRef.current = 0
       return next
     })
@@ -111,18 +167,27 @@ export default function GalaxyScene() {
     resumeTimerRef.current = setTimeout(() => setAutoRotate(true), RESUME_DELAY_MS)
   }, [])
 
+  // Escape → overview (works during replay; blur any focused control).
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setSelectedTicker(null) }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        ;(document.activeElement as HTMLElement | null)?.blur?.()
+        enterOverview()
+      }
+    }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [enterOverview])
+
+  // The replay is the motion — auto-rotate only in an idle, unfocused overview.
+  const autoRotateActive = autoRotate && !playing && selectedTicker === null
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <Canvas
         camera={{ position: CAMERA_POSITION, fov: CAMERA_FOV, near: 0.1, far: 2000 }}
         gl={{ antialias: true }}
-        onPointerMissed={handleDeselect}
+        onPointerMissed={handlePointerMissed}
       >
         <color attach="background" args={['#000000']} />
         <ambientLight intensity={0.15} />
@@ -135,6 +200,8 @@ export default function GalaxyScene() {
           selectedTicker={selectedTicker}
           onSelect={handleSelect}
           renderedPositions={renderedPositions}
+          neighbourFlags={neighbourFlags}
+          dragRef={dragRef}
         />
         <ConstellationEdges
           frames={frames}
@@ -153,13 +220,19 @@ export default function GalaxyScene() {
           renderedPositions={renderedPositions}
           playing={playing}
           speed={speedFps}
+          referenceDisplacement={referenceDisplacement}
           loop
         />
 
-        <InteractionListener onStart={handleInteractionStart} onEnd={handleInteractionEnd} />
+        <InteractionListener
+          onStart={handleInteractionStart}
+          onEnd={handleInteractionEnd}
+          dragRef={dragRef}
+          returningRef={returningRef}
+        />
         <OrbitControls
           ref={controlsRef}
-          autoRotate={autoRotate}
+          autoRotate={autoRotateActive}
           autoRotateSpeed={0.4}
           enableDamping
           dampingFactor={0.05}
@@ -170,6 +243,8 @@ export default function GalaxyScene() {
           controlsRef={controlsRef}
           selectedIndex={selectedIndex}
           renderedPositions={renderedPositions}
+          neighbourFlags={neighbourFlags}
+          returningRef={returningRef}
         />
 
         <EffectComposer>
@@ -182,6 +257,9 @@ export default function GalaxyScene() {
         frames={frames}
         playheadRef={playheadRef}
         assets={nStars}
+        tickers={series.universe.tickers}
+        names={series.universe.names}
+        neighbourFlags={neighbourFlags}
         selected={
           selectedStar
             ? {

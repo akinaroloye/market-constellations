@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { advancePlayhead, frameBracket, writeInterpolatedPositions } from '../../utils/replay'
+import { adaptiveSpeed } from '../../utils/interaction'
 import type { SeriesFrame } from '../../types/series'
 
 interface Props {
@@ -14,7 +15,9 @@ interface Props {
   // Output buffer the renderer reads (nStars×3), reused every frame.
   renderedPositions: Float32Array
   playing: boolean
-  speed: number // frames per second
+  speed: number // base frames per second
+  // Median per-frame displacement; adaptive playback slows turbulent frames.
+  referenceDisplacement: number
   loop?: boolean
 }
 
@@ -24,7 +27,8 @@ interface Props {
 // positions into a shared buffer. Stars, edges, camera and metrics all read
 // downstream of this: no per-frame React state, no re-renders.
 export default function ReplayDriver({
-  frames, playheadRef, morphRef, designedFlat, renderedPositions, playing, speed, loop = false,
+  frames, playheadRef, morphRef, designedFlat, renderedPositions,
+  playing, speed, referenceDisplacement, loop = false,
 }: Props) {
   const live = useMemo(
     () => new Float32Array(renderedPositions.length),
@@ -34,7 +38,10 @@ export default function ReplayDriver({
   useFrame((_, delta) => {
     const n = frames.length
     if (playing) {
-      playheadRef.current = advancePlayhead(playheadRef.current, speed, delta, n, loop)
+      // Adaptive: spend more time on turbulent frames, glide through calm.
+      const displacement = frames[frameBracket(playheadRef.current, n).i].summary.alignment_error
+      const fps = adaptiveSpeed(speed, displacement, referenceDisplacement)
+      playheadRef.current = advancePlayhead(playheadRef.current, fps, delta, n, loop)
     }
     const { i, j, t } = frameBracket(playheadRef.current, n)
     writeInterpolatedPositions(live, frames[i].positions, frames[j].positions, t)

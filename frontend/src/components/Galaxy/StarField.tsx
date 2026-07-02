@@ -7,9 +7,13 @@ interface Props {
   selectedTicker: string | null
   onSelect: (ticker: string) => void
   renderedPositions: Float32Array
+  neighbourFlags: Uint8Array
+  dragRef: React.MutableRefObject<boolean>
 }
 
-function StarField({ stars, selectedTicker, onSelect, renderedPositions }: Props) {
+function StarField({
+  stars, selectedTicker, onSelect, renderedPositions, neighbourFlags, dragRef,
+}: Props) {
   const hasSelection = selectedTicker !== null
   return (
     <>
@@ -21,6 +25,8 @@ function StarField({ stars, selectedTicker, onSelect, renderedPositions }: Props
           hasSelection={hasSelection}
           onSelect={onSelect}
           renderedPositions={renderedPositions}
+          neighbourFlags={neighbourFlags}
+          dragRef={dragRef}
         />
       ))}
     </>

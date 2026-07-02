@@ -63,6 +63,23 @@ describe('StockInfo', () => {
     expect(container).toHaveTextContent('Bridge node')
     expect(container).toHaveTextContent('4 MST connections')
   })
+
+  it('lists connected neighbours with correlation when provided', () => {
+    const neighbours = [
+      { index: 1, ticker: 'MSFT', name: 'Microsoft', rho: 0.61 },
+      { index: 2, ticker: 'NVDA', name: 'Nvidia', rho: 0.58 },
+    ]
+    const { container } = render(<StockInfo stock={MOCK_STAR} neighbours={neighbours} />)
+    expect(container).toHaveTextContent('CONNECTED')
+    expect(container).toHaveTextContent('Microsoft')
+    expect(container).toHaveTextContent('Nvidia')
+    expect(container).toHaveTextContent('ρ +0.61')
+  })
+
+  it('omits the connected section when there are no neighbours', () => {
+    const { container } = render(<StockInfo stock={MOCK_STAR} neighbours={[]} />)
+    expect(container).not.toHaveTextContent('CONNECTED')
+  })
 })
 
 describe('describeStructure', () => {

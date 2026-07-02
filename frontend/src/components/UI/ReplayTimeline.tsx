@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { SeriesFrame, Bookmark } from '../../types/series'
 import { nearestFrameIndex } from '../../utils/replay'
 
@@ -34,6 +34,20 @@ export default function ReplayTimeline({
   const dateRef = useRef<HTMLSpanElement | null>(null)
   const draggingRef = useRef(false)
   const maxIndex = frames.length - 1
+
+  // Year ticks for temporal anchoring: first frame of each calendar year.
+  const yearTicks = useMemo(() => {
+    const ticks: { year: string; pct: number }[] = []
+    let lastYear = ''
+    frames.forEach((f, idx) => {
+      const year = f.window_end.slice(0, 4)
+      if (year !== lastYear) {
+        lastYear = year
+        ticks.push({ year, pct: maxIndex > 0 ? (idx / maxIndex) * 100 : 0 })
+      }
+    })
+    return ticks
+  }, [frames, maxIndex])
 
   // Imperative render loop for the moving parts.
   useEffect(() => {
@@ -138,6 +152,20 @@ export default function ReplayTimeline({
             boxShadow: '0 0 8px rgba(159,208,255,0.8)',
           }}
         />
+        {yearTicks.map((tick) => (
+          <div key={tick.year} style={{ position: 'absolute', left: `${tick.pct}%`, top: 0 }}>
+            <div style={{
+              position: 'absolute', top: 0, width: 1, height: 6,
+              background: '#3a4a6a', pointerEvents: 'none',
+            }} />
+            <span style={{
+              position: 'absolute', top: 10, fontSize: 9, color: '#5b6b85',
+              transform: 'translateX(-50%)', pointerEvents: 'none',
+            }}>
+              {tick.year}
+            </span>
+          </div>
+        ))}
         {bookmarks.map((b) => {
           const idx = frames.findIndex((f) => f.window_end >= b.date)
           const at = idx < 0 ? maxIndex : idx
@@ -148,7 +176,7 @@ export default function ReplayTimeline({
               title={`${b.label} — ${b.description}`}
               onPointerDown={(e) => { e.stopPropagation(); onJump(at) }}
               style={{
-                position: 'absolute', top: -5, left: `${pct}%`, width: 2, height: 16,
+                position: 'absolute', top: -6, left: `${pct}%`, width: 2, height: 18,
                 background: '#ffca7a', transform: 'translateX(-50%)', cursor: 'pointer',
               }}
             />

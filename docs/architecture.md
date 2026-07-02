@@ -82,6 +82,18 @@ The frontend loads the series and renders it with **zero per-frame React re-rend
 
 All the interpolation math (`frameBracket`, `advancePlayhead`, `unionEdges`, `edgeAlpha`, `interpolateSummary`, `bookmarkFrameIndex`) lives in pure, unit-tested functions; the R3F components are thin wrappers over them.
 
+## Exploration model (UX pass)
+
+The app is always in one explicit state — **OVERVIEW** or **FOCUSED(ticker)** — with deliberate, reversible, animated transitions:
+
+- **Drag vs click** (`classifyPointerIntent`): orbiting never changes selection; only a genuine click selects. Clicking a focused star again, `Escape`, or empty space all return to OVERVIEW.
+- **Camera frames the neighbourhood, not the node**: on focus, `CameraRig` derives its distance from the *spatial extent of the selected star's 1-hop neighbours* (`framingDistance`), settles, then releases zoom to the user; deselecting eases target→origin and distance→overview while preserving the orbital angle, and yields the instant the user grabs the camera.
+- **Focus mode**: non-neighbour stars shrink ~18% (size, not brightness) so the local network dominates; the named neighbours gently pulse, linking the panel's **connected-stocks list** to their stars.
+- **Adaptive playback** (`adaptiveSpeed`): playback velocity is modulated by each frame's stored displacement — turbulent frames slow, calm frames glide — spending screen time where change happens, using only existing data.
+- **Auto-rotate** runs only in an idle, unfocused overview; during replay or focus the scene has a single intentional motion.
+
+Neighbour state is shared via one `Uint8Array` flag buffer written by the throttled (~8 Hz) DOM readout and read by the stars (pulse/shrink) and camera (framing) — no per-frame React work.
+
 ## Designed ↔ Measured (Phase 2B)
 
 The frontend loads the canonical artifact (synced into a gitignored `snapshot.generated.json` by `scripts/sync-artifact.mjs`; the backend file stays the single source of truth) and renders the **same 124-star universe** in two layouts:

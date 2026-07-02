@@ -1,8 +1,11 @@
 import type { StockDefinition, NodeRole } from '../../types/market'
+import type { Neighbour } from '../../utils/interaction'
 
 interface Props {
   // Only identity + MST-structure fields are displayed.
   stock: (StockDefinition & { degree: number; role: NodeRole }) | null
+  // 1-hop MST neighbours of the selected stock, strongest ρ first.
+  neighbours?: Neighbour[]
 }
 
 const TIER_LABELS: Record<string, string> = {
@@ -28,7 +31,7 @@ export function describeStructure(
   return { label: ROLE_LABELS[role], connections }
 }
 
-export default function StockInfo({ stock }: Props) {
+export default function StockInfo({ stock, neighbours = [] }: Props) {
   const visible = stock !== null
   const structure = stock ? describeStructure(stock.role, stock.degree) : null
 
@@ -67,6 +70,22 @@ export default function StockInfo({ stock }: Props) {
             </span>
           )}
           {structure.connections}
+        </div>
+      )}
+      {visible && neighbours.length > 0 && (
+        <div style={{ fontSize: '0.72rem', marginTop: '0.6rem' }}>
+          <div style={{ opacity: 0.4, fontSize: '0.62rem', letterSpacing: '0.12em', marginBottom: '0.25rem' }}>
+            CONNECTED
+          </div>
+          {neighbours.map((n) => (
+            <div key={n.ticker} style={{ opacity: 0.85, lineHeight: 1.5 }}>
+              <span style={{ color: '#9fd0ff', marginRight: '0.5rem' }}>●</span>
+              {n.name}
+              <span style={{ opacity: 0.4, float: 'right', marginLeft: '1rem' }}>
+                ρ {n.rho >= 0 ? '+' : ''}{n.rho.toFixed(2)}
+              </span>
+            </div>
+          ))}
         </div>
       )}
     </div>
