@@ -1,114 +1,142 @@
-# Market Pipeline — Phase 2A Backend
+# Market Pipeline, backend
 
-Transforms historical stock prices into deterministic 3D galaxy snapshots for the Market Constellations frontend.
+Transforms historical stock prices into deterministic 3D galaxy artifacts for the Market Constellations frontend.
 
 ```
-prices → log returns → Ledoit-Wolf shrunk correlation
-       → Mantegna distance → SMACOF 3D embedding → snapshot artifact
+prices -> log returns -> Ledoit-Wolf shrunk correlation -> Mantegna distance
+       -> SMACOF 3D embedding -> minimum spanning tree -> content-hashed artifact
 ```
 
-The pipeline's product is a **file, not an API**: a versioned JSON artifact in `artifacts/snapshots/` in which every star coordinate is traceable — through a content hash, a config block, and input hashes — back to real market prices.
+Rolled weekly across time and aligned with orthogonal Procrustes analysis, the same pipeline also produces a temporal replay series. See [docs/architecture.md](../docs/architecture.md) for full diagrams and the reasoning behind each stage.
+
+The pipeline's product is a file, not an API: versioned JSON artifacts in `artifacts/snapshots/` and `artifacts/series/` in which every star coordinate is traceable, through a content hash, a config block, and input hashes, back to real market prices. The frontend reads these files directly. There is no server.
 
 ---
 
-## Quick Start
+## Quick start
 
 ```bash
 cd backend
 python -m venv .venv
 .venv/Scripts/pip install -e ".[dev]"     # Windows
-# .venv/bin/pip install -e ".[dev]"       # macOS/Linux
+# .venv/bin/pip install -e ".[dev]"       # macOS or Linux
 
-# Build a snapshot (requires a free Tiingo API key: https://www.tiingo.com)
-# setx TIINGO_API_KEY "your-token"   (then restart the terminal)
+# Requires a free Tiingo API key: https://www.tiingo.com
+setx TIINGO_API_KEY "your-token"          # then restart the terminal
+
+# Build a single snapshot
 .venv/Scripts/python -m market_pipeline.cli build-snapshot --window-end 2026-06-12
 
-# Verify any snapshot's integrity
-.venv/Scripts/python -m market_pipeline.cli verify artifacts/snapshots/snapshot-....json
+# Build the full weekly replay series (2019 to present)
+.venv/Scripts/python -m market_pipeline.cli build-series --range-start 2019-01-01 --range-end 2026-06-12
 
-# Run tests / lint
+# Verify any artifact's integrity
+.venv/Scripts/python -m market_pipeline.cli verify artifacts/snapshots/snapshot-....json
+.venv/Scripts/python -m market_pipeline.cli verify-series artifacts/series/series-....json
+
+# Run tests and lint
 .venv/Scripts/python -m pytest tests/
-.venv/Scripts/python -m ruff check src tests
+.venv/Scripts/python -m ruff check src tests scripts
 ```
 
-Every build prints a full diagnostic report — ingestion exclusions, returns statistics, shrinkage intensity, embedding stress — so a bad run explains itself without a debugger.
+Every build prints a full diagnostic report, ingestion exclusions, returns statistics, shrinkage intensity, embedding stress, alignment residuals, so a bad run explains itself without a debugger.
 
 ---
 
-## Pipeline Stages & Statistical Decisions
+## Pipeline stages and statistical decisions
 
-Each stage is one module, one responsibility, one diagnostic report. Every statistical decision below is deliberate and defended.
+Each stage is one module with one responsibility and one diagnostic report. Every statistical decision below is deliberate and documented.
 
 ### 1. Universe (`universe.py`, `data/universe.csv`)
 
-~124 curated large/mid-cap US names across 10 sectors. The universe is **configuration, not data** — committed, reviewed, never user-supplied. The frontend's original 50 tickers are a strict subset (enforced by test).
+124 curated large and mid cap US names across 10 sectors. The universe is configuration, not data: it is committed, reviewed, and never user supplied.
 
 ### 2. Data sources (`datasources/`)
 
-A `DataSource` protocol with swappable adapters behind a Parquet cache:
+A `DataSource` protocol with swappable adapters behind a Parquet cache.
 
 | Source | Key | Adjustment | Role |
 |---|---|---|---|
-| Tiingo | `TIINGO_API_KEY` (free) | splits + dividends | **default** — fully adjusted, legitimate API |
-| Stooq | none | splits (dividends not guaranteed) | retained but currently non-functional: Stooq serves a browser-verification challenge to programmatic clients. The adapter detects this and reports it explicitly. |
-
-The original plan defaulted to Stooq for zero-key reproducibility; reality intervened (the bot wall) and the pipeline switched to Tiingo rather than scraping around the challenge — circumventing bot protection is not a credibility story worth telling.
+| Tiingo | `TIINGO_API_KEY`, free | splits and dividends | default, fully adjusted, legitimate API |
+| Stooq | none | splits only | retained in code but currently non-functional: Stooq serves a browser verification challenge to programmatic clients, and the adapter detects and reports this explicitly rather than attempting to circumvent it |
 
 The cache (`data/cache/`) is the reproducibility layer: each ticker is fetched once, then the pipeline is re-runnable offline against byte-identical inputs.
 
-**Rate limits:** Tiingo's free tier caps hourly request volume, so the first full-universe fetch may not complete in one pass. Use the resumable backfill — it fetches what the budget allows, stops at the first 429 instead of burning budget on doomed requests, and picks up where it left off on re-run:
+Tiingo's free tier caps hourly request volume, so a full universe fetch may take more than one pass. Two resumable backfill scripts fetch what the hourly budget allows, stop cleanly at the first rate limit response instead of burning budget on requests that will fail, and pick up where they left off on the next run.
 
 ```bash
-.venv/Scripts/python scripts/backfill_cache.py 2026-06-12
-# re-run until it prints BACKFILL COMPLETE, then build-snapshot
-# (build hits the cache only — zero network)
+.venv/Scripts/python scripts/backfill_cache.py 2026-06-12        # single window
+.venv/Scripts/python scripts/backfill_series.py 2019-01-01 2026-06-12   # full series range
 ```
 
-**LSEG/Refinitiv adapter (designed, not built):** the protocol is the seam. An `LSEGDataSource` would map RIC symbology (`AAPL.O`, `JPM.N`) to universe tickers and the Refinitiv Data Platform's daily pricing fields (`TR.PriceClose` adjusted series) to the normalized `close` schema. Nothing downstream would change.
+An `LSEGDataSource` adapter is designed but not built. The protocol is the seam: it would map RIC symbology (`AAPL.O`, `JPM.N`) to universe tickers and Refinitiv Data Platform pricing fields to the same normalized schema every other adapter already produces, so nothing downstream would need to change.
 
 ### 3. Ingestion (`ingestion.py`)
 
-- Aligned on the **intersection of trading days**. Prices are never forward-filled — filling manufactures zero returns and silently deflates correlations.
-- A ticker missing **>5%** of observations is **excluded and reported by name**. Exclusions are data, not embarrassments.
-- Needs `window_days + 1` aligned prices; fetches a 2× calendar buffer to survive weekends and holidays.
+Aligned on the intersection of trading days. Prices are never forward filled, since filling manufactures zero returns and silently deflates correlation estimates. A ticker missing more than 5 percent of observations is excluded and named in the report.
 
 ### 4. Returns (`returns.py`)
 
-Log returns, `r_t = ln(P_t / P_{t-1})`, on adjusted closes. Time-additive and the standard input in the literature this pipeline implements. No winsorizing — extreme returns are information.
+Log returns, `r_t = ln(P_t / P_t-1)`, on adjusted closes. No winsorizing: extreme returns are information, not noise to remove.
 
 ### 5. Correlation (`correlation.py`)
 
-**Ledoit-Wolf shrinkage** over plain Pearson. With ~120 assets and 90 observations, N > T: the sample correlation matrix is not even full rank and its off-diagonals are mostly estimation noise. LW shrinks toward a structured target with analytically optimal intensity:
+Ledoit-Wolf shrinkage over plain Pearson correlation. With around 120 assets and 90 observations, the sample matrix is not guaranteed to be full rank and its off-diagonal entries are mostly estimation noise. Ledoit-Wolf shrinks toward a structured target with an analytically optimal intensity:
 
 ```
-Σ̂ = (1 − α)·S + α·F
+Sigma_hat = (1 - alpha) * S + alpha * F
 ```
 
-The estimated **α is published in every snapshot** — the receipt that estimation error was taken seriously (α near 1 would mean the data carried almost no signal). The sample estimator is retained for comparison and tests.
+The estimated alpha is published in every artifact. The plain sample estimator is retained for comparison and tests.
 
 ### 6. Distance (`distance.py`)
 
-Mantegna (1999): `d = √(2(1 − ρ))`. A proper metric on correlation structure — this is what licenses treating the market as geometry. ρ=1 → 0, ρ=0 → √2, ρ=−1 → 2.
+Mantegna distance (Mantegna, 1999): `d = sqrt(2 * (1 - rho))`. A proper metric on correlation structure, which is what licenses treating the market as geometry at all. Perfect correlation maps to distance zero, zero correlation to `sqrt(2)`, perfect anti-correlation to distance two.
 
 ### 7. Embedding (`embedding.py`)
 
-**SMACOF stress majorization** of the **full** distance matrix into 3D (not a spanning subgraph — global structure is preserved). The achieved **Kruskal stress-1 is published in every snapshot**; an embedding that won't disclose its own distortion is a visual shortcut.
+SMACOF stress majorization of the full distance matrix into 3D, not a spanning subgraph, so global structure is preserved. The achieved Kruskal stress-1 is published in every artifact; an embedding that will not disclose its own distortion is a visual shortcut.
 
-SMACOF solutions are arbitrary up to rotation/reflection/translation, so a **canonical orientation** makes output deterministic: center at origin → rotate onto principal axes → fix reflection signs deterministically → scale to RMS radius 40 (Phase 1's world-unit scale, so the frontend swap is a data change, not a camera retune).
+SMACOF solutions are arbitrary up to rotation, reflection, and translation, so a canonical orientation step makes single-window output deterministic: center at the origin, rotate onto principal axes, fix reflection signs deterministically, then scale to a fixed RMS radius.
 
-### 8. Snapshot (`snapshot.py`)
+### 8. Minimum spanning tree and structural roles (`mst.py`)
 
-Determinism contract: **same cached prices + same config = byte-identical artifact.** Enforced by sorted tickers, sorted JSON keys, floats rounded to 6 decimals, and `created_at` kept *outside* the hashed content. Filename: `snapshot-{window_end}-{hash12}.json`. `cli.py verify` re-hashes any artifact and checks its embedded `content_hash`.
+Extracted from the true distance matrix, never from the lossy 3D coordinates, so the constellation edges reflect real correlation structure rather than an artifact of the embedding. Each node is classified by its role in the tree: `hub` (high degree, a structural connector), `bridge` (incident to one of the longest, weakest edges holding two clusters together), `peripheral` (a leaf), or `normal`.
+
+### 9. Temporal alignment (`alignment.py`, `temporal.py`)
+
+Rolls the pipeline weekly across a date range. Each window's embedding is warm started from the previous window's solution, then the whole sequence is aligned with chained orthogonal Procrustes analysis, rotation and reflection only, scale deliberately excluded so real contraction during a crisis stays visible. See [docs/architecture.md](../docs/architecture.md) for the full explanation and the measured before and after alignment residuals.
+
+### 10. Artifacts (`snapshot.py`, `series.py`)
+
+Determinism contract: the same cached prices and the same configuration produce a byte-identical artifact. Enforced by sorted tickers, sorted JSON keys, floats rounded to a fixed precision, and a `created_at` timestamp kept outside the hashed content. `cli.py verify` and `verify-series` re-hash any artifact and check it against its own embedded content hash.
+
+Single snapshot shape:
 
 ```json
 {
-  "schema_version": "2a.1",
-  "config":  { "window_end": "...", "window_days": 90, "source": "stooq", ... },
-  "inputs":  { "universe_hash": "...", "returns_panel_hash": "...", "excluded_tickers": [...] },
-  "summary": { "n_stars": 0, "mean_pairwise_correlation": 0.0,
-               "shrinkage_alpha": 0.0, "embedding_stress_1": 0.0 },
-  "stars":   [ { "ticker": "...", "name": "...", "sector": "...", "cap_tier": "...",
-                 "position": { "x": 0, "y": 0, "z": 0 } } ],
+  "schema_version": "2b.2",
+  "config": { "window_end": "...", "window_days": 90, "source": "tiingo" },
+  "inputs": { "universe_hash": "...", "returns_panel_hash": "...", "excluded_tickers": [] },
+  "summary": { "n_stars": 124, "mean_pairwise_correlation": 0.0,
+               "shrinkage_alpha": 0.0, "embedding_stress_1": 0.0, "n_edges": 123 },
+  "stars": [ { "ticker": "...", "name": "...", "sector": "...", "cap_tier": "...",
+               "position": { "x": 0, "y": 0, "z": 0 }, "degree": 0, "role": "hub" } ],
+  "edges": [ { "a": "...", "b": "...", "weight": 0.0 } ],
+  "content_hash": "..."
+}
+```
+
+Series artifact shape (invariant metadata stored once, per-frame data kept minimal):
+
+```json
+{
+  "schema_version": "2c.1",
+  "config": { "range_start": "2019-01-01", "range_end": "2026-06-12", "cadence": "weekly" },
+  "universe": { "tickers": [], "names": [], "sectors": [], "cap_tiers": [] },
+  "frames": [ { "window_end": "...", "positions": [], "degree": [], "role": [],
+                "edges": [], "summary": {} } ],
+  "bookmarks": [ { "id": "covid-2020", "label": "COVID Crash", "date": "2020-03-20" } ],
   "content_hash": "..."
 }
 ```
@@ -117,10 +145,10 @@ Determinism contract: **same cached prices + same config = byte-identical artifa
 
 ## Testing
 
-~117 tests, **no live network in any test**: parsers run against saved real-shape payloads, ingestion against crafted gappy fixtures, and the math against synthetic panels with **planted ground truth** — block-correlation returns whose true structure is known, and planted 3D geometries whose distances must embed back to the original configuration (Procrustes disparity < 0.01). The shrinkage-direction and planted-geometry tests are the "no placeholder mathematics" enforcement: they fail if the math is decorative.
+166 tests, no live network in any test. Parsers run against saved real-shape payloads, ingestion against crafted gappy fixtures, and the statistical stages against synthetic panels with planted ground truth: block-correlation return panels whose true structure is known in advance, and planted 3D point configurations whose distances must embed back to the original configuration (Procrustes disparity under 0.01). The alignment module is tested directly against its central claim, that aligning a sequence of frames reduces total frame-to-frame displacement by an order of magnitude compared to the same sequence unaligned. These tests exist specifically to catch decorative or placeholder mathematics.
 
 ---
 
-## Out of Scope (Phase 2A)
+## Out of scope
 
-Rolling windows and Procrustes alignment across time (2C), MST extraction and centrality (2B), frontend rendering changes (2B), live serving — there is deliberately no FastAPI here yet.
+There is deliberately no FastAPI server here. The pipeline's output is a static, versioned artifact by design, which keeps the whole project deployable without a backend process and keeps the determinism contract simple to reason about. A curated 2008 crisis replay, which requires handling delisted and renamed tickers, is the next planned addition on top of the existing temporal engine.

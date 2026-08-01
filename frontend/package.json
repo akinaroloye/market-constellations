@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "pretypecheck": "npm run sync-artifact",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
